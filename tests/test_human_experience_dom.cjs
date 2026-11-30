@@ -12,10 +12,11 @@ const dom=new JSDOM(fs.readFileSync(path.join(staticDir,'dashboard.html'),'utf8'
 const w=dom.window,d=w.document;
 let resized=0;
 w.RivraqAtlas={resize(){resized++;}};
+d.documentElement.dataset.sourceState='loading'; // dashboard initializes first
 w.eval(fs.readFileSync(path.join(staticDir,'human_experience.js'),'utf8'));
 assert.equal(w.RivraqHuman.getLanguage(),'en');
 assert.equal(d.documentElement.dir,'ltr');
-assert.equal(d.querySelector('#human-verdict').textContent,'Loading the source-backed answer…');
+assert.equal(d.querySelector('#human-verdict').textContent,'Loading source record…');
 assert.equal(d.querySelectorAll('.validation-stage-stat').length,3,'one status card per source/review gate');
 assert.deepEqual([...d.querySelectorAll('.validation-stage-stat strong')].map(el=>el.textContent),
   ['3','24 / 24','0'],'direct reconnaissance recapture must never be presented as independent human validation');
@@ -35,6 +36,8 @@ d.querySelector('#language-toggle').click();
 assert.equal(w.RivraqHuman.getLanguage(),'ar');
 assert.equal(d.documentElement.lang,'ar');
 assert.equal(d.documentElement.dir,'rtl');
+assert.match(d.querySelector('#lab-audit-title').textContent,/فحوص المصدر/);
+assert.match(d.querySelector('.version-cases-label').textContent,/لا يستبدل الحدث/);
 assert.match(d.querySelector('#validation-stage-title').textContent,/اتأكدنا/);
 assert.match(d.querySelector('[data-i18n="validation_method_detail"]').textContent,/اتفاق المراجعين/);
 assert.match(d.querySelector('[data-i18n="validation_recapture_detail"]').textContent,/مش توقيع من USGS/);
@@ -99,4 +102,15 @@ assert.match(root.querySelector('.passport-claim-body > p').textContent,/لم ي
 w.RivraqHuman.renderPassport({subject:{earlier_included_update_time:null},
   observations:{reported_blocked_estimate_value_changes:[]},claims:[v4Claim('INSUFFICIENT_EVIDENCE')]});
 assert.match(root.querySelector('.passport-claim-body > p').textContent,/لا توجد نسخة أقدم/);
+w.RivraqHuman.clearReport('import');
+assert.equal(d.querySelector('#human-event').textContent,'—');
+assert.match(d.querySelector('#human-verdict').textContent,/لا يوجد سجل/);
+d.querySelector('#language-toggle').click();
+assert.equal(d.querySelector('#human-verdict').textContent,'No source record is active.');
+assert.equal(d.querySelector('#human-views').textContent,'0 active captures');
+w.RivraqHuman.clearReport('unavailable');
+assert.equal(d.querySelector('#human-verdict').textContent,'Source record unavailable.');
+assert.equal(d.querySelector('#claim-headline').textContent,'Source record unavailable.');
+w.RivraqHuman.setLanguage('ar');
+assert.match(d.querySelector('#human-verdict').textContent,/غير متاح/);
 console.log('PASS · Human Experience: EN ↔ AR, RTL, source honesty, passport labels, verification persistence, illustrated background');

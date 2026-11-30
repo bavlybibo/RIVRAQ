@@ -73,6 +73,11 @@
   // Additional static leaf labels are translated without rewriting their
   // ancestors or replacing interactive descendants, map layers, or code.
   const literalAr={
+    'Independent reference examples; changing case never replaces the event in Explore.':'أمثلة مرجعية منفصلة؛ تغيير الحالة هنا لا يستبدل الحدث المعروض في صفحة الاستكشاف.',
+    'One earthquake has its own provenance. A separate captured feed tells us what fields are available across observed events — without turning that sample into a worldwide claim.':'للزلزال الواحد سجل مصدره الخاص. وتوضح لقطة تغذية منفصلة الحقول المتاحة عبر الأحداث المرصودة، دون تعميم هذه العينة على العالم.',
+    'SAMPLE VALIDATION / EXACT COUNTS, NOT A QUALITY SCORE':'فحوص العينة / أعداد محددة وليست درجة جودة',
+    'What survived the source checks?':'ما السجلات التي اجتازت فحوص المصدر؟',
+    'Computed directly from the archived feed, with a denominator for every check. This audit does not validate USGS instrumentation or establish global data completeness.':'حسابات مباشرة من التغذية المحفوظة، مع مقام لكل فحص. لا تثبت هذه المراجعة صحة أجهزة USGS أو اكتمال البيانات عالميًا.',
     'EVIDENCE CONTINUITY':'استمرارية الدليل','ORIGINAL BYTES':'الملف الأصلي','LOCAL PROOF':'دليل محلي',
     'EARTH · SOURCE CONTEXT':'الأرض · سياق المصدر','SOURCE RECORD LOADING':'جاري تحميل المصدر',
     'Waiting for captured evidence':'في انتظار بيانات المصدر','REPORTED MAGNITUDE':'القوة المبلّغ عنها',
@@ -169,7 +174,8 @@
       }
     }
   }
-  let language='en', report=null, passport=null, englishClaim=null;
+  let language='en', report=null, passport=null, englishClaim=null,
+      pendingMode=document.documentElement.dataset.sourceState || null;
   const arabicClaimTitles = {
     raw_body_integrity:"يمكن حساب بصمة للاستجابة الأصلية",
     same_product_revision:"نسختان محفوظتان من المنتج نفسه",
@@ -220,7 +226,7 @@
     if(report?.synthetic)return ['دي محاكاة، مش مراجعة حقيقية لزلزال.','النسختان تجريبيتان لاختبار الحسابات والواجهة، ولا يجوز اعتبار التغيّر فيهما صادرًا عن USGS.'];
     if(!report?.comparison)return ['عندنا لقطة مصدر واحدة؛ مفيش مراجعة سابقة كاملة مثبتة.','تقدر تفحص اللقطة الحالية وتتحقق منها. اجمع استجابة أحدث لنفس الحدث للمقارنة بدون اختراع قيم قديمة.'];
     if(gates.measured_estimate_change_observed?.admissible)return ['اتسجل تغيير مُثبت في تقدير المصدر المبلَّغ عنه.','المقارنة بين استجابات أصلية محفوظة. اختلاف التقدير لا يعني أن الزلزال الماضي اتحرك فعليًا.'];
-    if(gates.publisher_record_update_observed?.admissible)return ['المصدر اتحدّث، لكن التقدير الأساسي لم يتغير.','قد تختلف البيانات الوصفية أو حقول المراقبة؛ لا يوجد تغيير مُثبت في القياسات الأساسية ضمن المقارنة المؤهّلة.'];
+    if(gates.publisher_record_update_observed?.admissible)return ['المصدر اتحدّث، لكن لم يثبت تغيّر عددي متوافق في التقدير.','قد تختلف البيانات الوصفية أو طرق القياس؛ لا يوجد تغيير عددي اجتاز شروط المقارنة العلمية.'];
     return ['يوجد اختلاف في السجلات، لكن المراجعة الرسمية غير مثبتة.','نُظهر اختلاف البايتات والحقول كلًّا على حدة. اختلاف الملفات وحده لا يثبت مراجعة رسمية أو دلالة علمية.'];
   }
   function applyPassport() {
@@ -249,7 +255,26 @@
     else $('passport-status').textContent='Claims are computed from the same retained raw source bytes; no unsupported trust score was added.';
   }
   function applyReport() {
-    if(!report)return;
+    if(!report) {
+      if(pendingMode) {
+        $('human-verdict').textContent=language==='ar'?'لا يوجد سجل مصدر نشط.':'No source record is active.';
+        $('human-reason').textContent=language==='ar'?'اختار سجلًا أو احفظ استجابة مصدر قبل استنتاج أي نتيجة.':'Choose or capture a source record before drawing a conclusion.';
+        $('human-event').textContent='—';
+        $('human-views').textContent=language==='ar'?'٠ لقطات نشطة':'0 active captures';
+        $('human-limit').textContent=language==='ar'?'لم يُقيَّم أي استنتاج':'No claim evaluated';
+        $('human-source-state').textContent=language==='ar'?'في انتظار سجل المصدر':'AWAITING SOURCE RECORD';
+        $('human-source-state').parentElement.classList.remove('synthetic');
+        if(pendingMode==='loading' || pendingMode==='unavailable') {
+          const loading=pendingMode==='loading';
+          $('human-verdict').textContent=language==='ar'?(loading?'جارٍ تحميل سجل المصدر…':'سجل المصدر غير متاح.'):(loading?'Loading source record…':'Source record unavailable.');
+          $('human-reason').textContent=language==='ar'?'لا توجد نتيجة حتى يكتمل تحميل مصدر صالح. أعد المحاولة من صفحة الاستكشاف.':'No conclusion is available until a valid source loads. Retry from Explore.';
+          $('human-source-state').textContent=language==='ar'?(loading?'جارٍ التحميل':'المصدر غير متاح'):(loading?'LOADING SOURCE':'SOURCE UNAVAILABLE');
+        }
+        $('claim-headline').textContent=$('human-verdict').textContent;
+        $('claim-summary').textContent=$('human-reason').textContent;
+      }
+      return;
+    }
     const latest=report.snapshots[report.snapshots.length-1];
     const original=englishClaim || {title:'Source-backed status unavailable',detail:'Only observed evidence can be displayed.'};
     const translation=claimAr();
@@ -277,9 +302,9 @@
     $('hero-version-count').textContent=language==='ar'?`${report.snapshots.length} لقطة محفوظة`:
       `${report.snapshots.length} captured ${report.snapshots.length===1?'view':'views'}`;
     $('hero-revision-status').textContent=language==='ar'?(report.synthetic?'نسخ محاكاة · ليست تاريخ USGS':
-      qualified?(qualifiedMeasured?'تغيّر مُبلّغ عنه في تقدير المصدر':'تحديث المصدر دون تغيّر التقديرات الأساسية'):'لا توجد مراجعة حقيقية سابقة كاملة مثبتة'):
+      qualified?(qualifiedMeasured?'تغيّر مُبلّغ عنه في تقدير المصدر':'تحديث المصدر؛ لا تغيّر عددي متوافق مُثبت'):'لا توجد مراجعة حقيقية سابقة كاملة مثبتة'):
       (report.synthetic?'Simulated versions — NOT USGS history':qualified?
-        (qualifiedMeasured?'Observed source-estimate update':'Source updated · primary estimates unchanged'):'Earlier real revision not established');
+        (qualifiedMeasured?'Observed source-estimate update':'Source updated · no qualified numeric revision'):'Earlier real revision not established');
     $('loaded-source-text').textContent=language==='ar'?`${stateText} · ${latest.id}`:
       `DISPLAYING ${report.synthetic?'SIMULATED / NOT A REAL EVENT':isSaved?'REAL USGS SOURCE · SAVED':isLive?'LIVE USGS HTTPS CAPTURE':'USER-IMPORTED / UNVERIFIED'} · ${latest.id}`;
     $('provenance-pill').textContent=language==='ar'?(report.synthetic?'محاكاة · مش حدث حقيقي':isSaved?'بيانات مصدر USGS محفوظة':isLive?'بيانات USGS مباشرة':'ملف مستورد · أصله غير موثّق'):
@@ -335,9 +360,11 @@
   window.RivraqHuman={
     renderReport(value){
       report=value;
+      pendingMode=null;
       englishClaim={title:$('claim-headline').textContent,detail:$('claim-summary').textContent};
       applyReport();
     },
+    clearReport(mode){report=null;englishClaim=null;pendingMode=mode;applyReport();},
     renderPassport(value){passport=value;applyPassport();},
     setLanguage:translate,
     getLanguage:()=>language

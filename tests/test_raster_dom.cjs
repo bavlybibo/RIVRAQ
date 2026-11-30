@@ -42,7 +42,7 @@ async function main() {
   tileHandler();loadHandler();
   assert.equal(window.RivraqAtlas.getStage(),"online");
   assert.equal(document.getElementById("leaflet-map").classList.contains("is-ready"),true);
-  assert.equal(document.getElementById("geo-svg").hidden,true);
+  assert.equal(document.getElementById("geo-svg").hasAttribute('hidden'),true);
   assert.equal(window.RivraqAtlas.isDetailed(),true);
   window.RivraqAtlas.setReport({latitude:26.3,longitude:127.3,depth_km:38.294},null);
   window.RivraqAtlas.focusCatalog({latitude:-2,longitude:178,place:"Sample event"});
@@ -54,7 +54,7 @@ async function main() {
   window.RivraqAtlas.setView("offline");
   assert.equal(observed.removed,1,"raster map and tile listeners removed on mode switch");
   assert.equal(window.RivraqAtlas.isDetailed(),false);
-  assert.equal(document.getElementById("geo-svg").hidden,false);
+  assert.equal(document.getElementById("geo-svg").hasAttribute('hidden'),false);
   let rasterTimeout=null;
   window.setTimeout=callback=>{rasterTimeout=callback;return 999;};
   window.RivraqAtlas.retry();
@@ -63,7 +63,7 @@ async function main() {
   rasterTimeout();
   assert.equal(window.RivraqAtlas.getStage(),"error");
   assert.equal(window.RivraqAtlas.isDetailed(),false);
-  assert.equal(document.getElementById("geo-svg").hidden,false);
+  assert.equal(document.getElementById("geo-svg").hasAttribute('hidden'),false);
   console.log("PASS · no-WebGL → OSM raster → tile readiness → separate markers → controls → offline teardown + raster timeout fallback");
   dom.window.close();
 }

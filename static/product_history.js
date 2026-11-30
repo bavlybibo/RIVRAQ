@@ -433,6 +433,9 @@
         line.append(element('span','version-diff-key',entry.field),
           element('span','version-diff-older',beforeState==='PRESENT'?entry.before:`Not supplied (${beforeState.toLowerCase()})`),
           element('span','version-diff-newer',afterState==='PRESENT'?entry.after:`Not supplied (${afterState.toLowerCase()})`));
+        if ([prior,version].some(item=>item.display_truncated_fields?.includes(entry.field))) {
+          line.append(element('small','','Display value truncated; inspect the original source. Scientific comparison withheld.'));
+        }
         table.append(line);
       }
       if(fields.length)comparison.append(table);

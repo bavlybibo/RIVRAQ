@@ -85,7 +85,7 @@
   }
   function fallback(reason, failed = false) {
     cleanup(); currentMode = "offline"; activate("offline");
-    $("geo-svg").hidden = false; $("map-connecting").hidden = true;
+    $("geo-svg").toggleAttribute("hidden", false); $("map-connecting").hidden = true;
     $("map-engine-label").textContent = "OFFLINE · NATURAL EARTH 1:50M";
     $("map-attribution").innerHTML = '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth · public domain</a><span>·</span><span>Generalized coastline · not a hazard map</span>';
     $("map-scale").hidden = false; note(reason);
@@ -98,7 +98,7 @@
     if (!ready || !map || currentMode === "offline") return;
     $("maplibre-map").classList.add("is-ready");
     $("maplibre-map").setAttribute("aria-hidden", "false");
-    $("geo-svg").hidden = true; $("map-connecting").hidden = true;
+    $("geo-svg").toggleAttribute("hidden", true); $("map-connecting").hidden = true;
     $("map-engine-label").textContent = currentMode === "relief" ? "OSM + MAPTERHORN TERRAIN" : `MAPLIBRE · ${provider().toUpperCase()}`;
     $("map-attribution").innerHTML = (currentMode === "alternate" ?
       '<a href="https://versatiles.org/" target="_blank" rel="noopener">VersaTiles</a>' :
@@ -191,7 +191,7 @@
     if (!runtimeReady) {currentMode="raster";activate("raster");connectWhenVisible();return;}
     cleanup(); currentMode="raster";activate("raster");
     const attempt=++generation; starting=true;
-    $("geo-svg").hidden=false;$("map-connecting").hidden=false;
+    $("geo-svg").toggleAttribute("hidden", false);$("map-connecting").hidden=false;
     health("connecting","Connecting to OSM raster tiles…","No graphics acceleration needed. Loading only viewport tiles from tile.openstreetmap.org; provider terms and availability apply.");
     note(reason || "Loading a detailed, WebGL-free street map with place labels…");
     if (!window.L?.map) {
@@ -219,7 +219,7 @@
         moveRasterMarkers();
         $("leaflet-map").classList.add("is-ready");
         $("leaflet-map").setAttribute("aria-hidden","false");
-        $("geo-svg").hidden=true;$("map-connecting").hidden=true;
+        $("geo-svg").toggleAttribute("hidden", true);$("map-connecting").hidden=true;
         $("map-engine-label").textContent="RASTER · OPENSTREETMAP";
         $("map-attribution").innerHTML='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span>·</span><span>Raster map · online, no WebGL</span>';
         $("map-scale").hidden=true;
@@ -265,7 +265,7 @@
     if (starting || ready || currentMode === "offline") return;
     if (!runtimeReady) {connectWhenVisible();return;}
     cleanup(); const attempt=++generation; starting=true;errorDetail="";activate(currentMode);
-    $("geo-svg").hidden=false;$("map-connecting").hidden=false;
+    $("geo-svg").toggleAttribute("hidden", false);$("map-connecting").hidden=false;
     note("Opening local mapping engine, then fetching real street and geographic tiles…");
     health("connecting",`Connecting to ${provider()}…`,`Local MapLibre renderer is ready; requesting live map style and viewport tiles from ${providerDomain()}.`);
     if (!window.maplibregl?.Map) {
@@ -278,7 +278,8 @@
     try {
       const center=catalogCursor?[catalogCursor.longitude,catalogCursor.latitude]:last?[last.longitude,last.latitude]:[127.3433,26.3381];
       map=new window.maplibregl.Map({container:"maplibre-map",style:styles[currentMode],center,zoom:7.5,
-        attributionControl:true,maxZoom:18,minZoom:1,dragRotate:false,pitchWithRotate:false,fadeDuration:150});
+        attributionControl:true,maxZoom:18,minZoom:1,dragRotate:false,pitchWithRotate:false,
+        fadeDuration:window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:150});
       map.addControl(new window.maplibregl.ScaleControl({unit:"metric",maxWidth:110}),"bottom-left");
       map.on("style.load",()=>{
         if (attempt!==generation || !map) return;
@@ -356,14 +357,16 @@
     if(rasterMap&&ready&&last)rasterMap.flyTo([last.latitude,last.longitude],7,{
       animate:!window.matchMedia("(prefers-reduced-motion: reduce)").matches,duration:.65});}
   function zoom(factor){
-    if(map&&ready)map.zoomTo(Math.max(1,Math.min(18,map.getZoom()+Math.log2(factor)*2)),{duration:220});
-    if(rasterMap&&ready)rasterMap.setZoom(Math.max(1,Math.min(19,rasterMap.getZoom()+Math.log2(factor)*2)));
+    if(map&&ready)map.zoomTo(Math.max(1,Math.min(18,map.getZoom()+Math.log2(factor)*2)),{
+      duration:window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:220});
+    if(rasterMap&&ready)rasterMap.setZoom(Math.max(1,Math.min(19,rasterMap.getZoom()+Math.log2(factor)*2)),{
+      animate:!window.matchMedia("(prefers-reduced-motion: reduce)").matches});
   }
   function pause() {
     if (!map && !rasterMap && !starting) return;
     ++generation;
     cleanup();
-    $("geo-svg").hidden=false;
+    $("geo-svg").toggleAttribute("hidden", false);
     $("map-connecting").hidden=true;
     if (currentMode!=="offline") {
       note("Detailed map paused after leaving Explore. Reopening the page will reconnect the visible area.");

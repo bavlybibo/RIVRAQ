@@ -271,7 +271,7 @@ function renderPlainClaim(report) {
     title = "A real, source-updated revision was captured.";
     detail = `A captured source-to-source transition changed a qualified numerical estimate. That is not physical movement of a completed earthquake. All adjacent transitions were checked, including any later return to earlier values.`;
   } else if (core && publisherUpdate) {
-    title = "The publisher record was updated. No tracked estimate changed.";
+    title = "The publisher record was updated. No qualified numeric revision was established.";
     detail = "A real source update was observed, but no method-compatible numeric primary-estimate change passed the scientific gate. Measurement methods, uncertainty, attribution or raw formatting may still differ.";
   } else if (core && (core.overall?.raw_bytes_changed || adjacent.length)) {
     title = "Different captures do not establish a publisher revision.";
@@ -323,6 +323,16 @@ function renderScientificCore(report) {
   setText("semantic-raw-hash", core.raw_sha256[last]);
   setText("semantic-field-hash", core.semantic_sha256[last]);
   setText("semantic-measurement-hash", core.measurement_sha256[last]);
+}
+
+function renderEndpointMagnitudes(first, latest, diff, gates) {
+  const method = value => typeof value === "string" ? value.trim().toLowerCase() : "";
+  const sameMethod = method(first.mag_type) && method(first.mag_type) === method(latest.mag_type);
+  const comparable = sameMethod && Number.isFinite(first.magnitude) && Number.isFinite(latest.magnitude);
+  setText("previous-mag", first.magnitude === null ? "Unknown" : `${fmt(first.magnitude, 2)} ${first.mag_type || ""}`);
+  setText("current-mag", latest.magnitude === null ? "Unknown" : `${fmt(latest.magnitude, 2)} ${latest.mag_type || ""}`);
+  setText("magnitude-delta", !comparable || !Number.isFinite(diff.magnitude_delta) ? "Withheld" : `${diff.magnitude_delta > 0 ? "+" : ""}${fmt(diff.magnitude_delta, 3)}`);
+  setText("energy-ratio", !comparable || !Number.isFinite(diff.approx_energy_ratio) || !gates.energy_estimate_ratio_informative?.admissible ? "Withheld" : `${fmt(diff.approx_energy_ratio, 3)}× approx.`);
 }
 
 function renderReport(report, sourceMessage = "") {
@@ -389,10 +399,7 @@ function renderReport(report, sourceMessage = "") {
   $("single-snapshot").hidden = !!diff;
   $("revision-comparison").hidden = !diff;
   if (diff) {
-    setText("previous-mag", first.magnitude === null ? "Unknown" : `${fmt(first.magnitude, 2)} ${first.mag_type || ""}`);
-    setText("current-mag", latest.magnitude === null ? "Unknown" : `${fmt(latest.magnitude, 2)} ${latest.mag_type || ""}`);
-    setText("magnitude-delta", diff.magnitude_delta === null ? "Withheld" : `${diff.magnitude_delta > 0 ? "+" : ""}${fmt(diff.magnitude_delta, 3)}`);
-    setText("energy-ratio", diff.approx_energy_ratio === null || !liveGates.energy_estimate_ratio_informative?.admissible ? "Withheld" : `${fmt(diff.approx_energy_ratio, 3)}× approx.`);
+    renderEndpointMagnitudes(first, latest, diff, liveGates);
     setText("depth-delta", diff.depth_delta_km === null ? "Withheld" : `${diff.depth_delta_km > 0 ? "+" : ""}${fmt(diff.depth_delta_km, 3)} km`);
     setText("distance-delta", `${fmt(diff.surface_displacement_km ?? diff.spherical_surface_displacement_km, 3)} km`);
     setText("comparison-footnote", `${diff.distance_model || "spherical approximation"}. ${synthetic ? "Synthetic event: not real source history." : qualifiedScienceTransitions.length ? "Scientific estimates changed in captured adjacent transitions; endpoint values may have returned. The physical earthquake did not change." : measuredChanges.length ? "Endpoint estimates differ but publisher revision still requires source qualification." : "No qualified adjacent primary-estimate change observed."} Geometric separation is not evidence of significant relocation.`);
@@ -402,7 +409,7 @@ function renderReport(report, sourceMessage = "") {
     const sourceQualified = liveGates.publisher_record_update_observed?.admissible;
     const changeKind = synthetic ? "SIMULATED · NO ACTUAL PUBLISHER CHANGE" : liveGates.measured_estimate_change_observed?.admissible ?
       "SCIENTIFIC ESTIMATE UPDATED IN CAPTURED SOURCE" : sourceQualified ?
-      "METADATA-ONLY SOURCE UPDATE" : "DIFFERENCES OBSERVED · PUBLISHER REVISION NOT ESTABLISHED";
+      "SOURCE UPDATED · NO QUALIFIED NUMERIC REVISION" : "DIFFERENCES OBSERVED · PUBLISHER REVISION NOT ESTABLISHED";
     setText("diff-passport-head",changeKind);
     setText("diff-passport-note",qualifiedScienceTransitions.length ?
       `${qualifiedScienceTransitions.length} qualified adjacent scientific transition(s) detected. The first-to-last delta is only the endpoint comparison; interim changes are still preserved. None proves physical movement or statistical significance.` : measuredChanges.length ?
@@ -486,6 +493,23 @@ function renderReport(report, sourceMessage = "") {
   window.RivraqHuman?.renderReport(report);
 }
 
+function clearActiveEvidence(mode) {
+  document.documentElement.dataset.sourceState = mode;
+  for (const id of ["evidence-stage", "science-ribbon", "method-ledger", "compare"]) $(id).hidden = true;
+  state.report = null;
+  state.endpoint = null;
+  state.receiptEndpoint = null;
+  window.RivraqHuman?.clearReport?.(mode);
+  window.RivraqGlobe?.setEvent(null,null);
+  setText("loaded-source-text", "NO SOURCE RECORD DISPLAYED");
+  setText("hero-source-kind", "AWAITING SOURCE RECORD");
+  setText("hero-record-name", "Choose a record to continue");
+  setText("hero-reported-mag", "—");
+  setText("hero-reported-type", "NO EVENT CURRENTLY DISPLAYED");
+  setText("hero-version-count", "No view active");
+  setText("hero-revision-status", "Nothing will be assumed about the next source");
+}
+
 async function loadMode(mode) {
   state.mode = mode;
   const selection = ++state.selectionEpoch;
@@ -496,23 +520,22 @@ async function loadMode(mode) {
   }
   $("live-workflow").hidden = mode !== "live";
   $("import-workflow").hidden = mode !== "import";
+  clearActiveEvidence(mode === "saved" || mode === "demo" ? "loading" : mode);
   if (mode === "saved" || mode === "demo") {
     const button = $("mode-" + mode);
     button.disabled = true;
     try {
       const report = await json(mode === "saved" ? "/api/official-curated" : "/api/demo");
       if (selection === state.selectionEpoch) renderReport(report);
-    } catch (error) { if (selection === state.selectionEpoch) notice(error.message, true); }
+    } catch (error) { if (selection === state.selectionEpoch) {
+      clearActiveEvidence("unavailable");
+      notice(error.message, true);
+    } }
     finally {button.disabled = false;}
   }
   if (mode === "live" || mode === "import") {
     // Choosing an acquisition workflow is NOT evidence that the old displayed
     // event was acquired by that method. Hide it until a new record is loaded.
-    $("evidence-stage").hidden = true;
-    $("science-ribbon").hidden = true;
-    $("method-ledger").hidden = true;
-    $("compare").hidden = true;
-    window.RivraqGlobe?.setEvent(null,null);
     setText("loaded-source-text", mode === "live" ? "NO LIVE RECORD DISPLAYED · Fetch an event to begin" : "NO IMPORTED RECORD DISPLAYED · Choose a file to begin");
     setText("hero-source-kind", mode === "live" ? "AWAITING OFFICIAL API CAPTURE" : "AWAITING USER-PROVIDED FILE");
     setText("hero-record-name", "Choose a record to continue");
@@ -614,7 +637,7 @@ function captureReference(report) {
     `Retained after restart: ${report.durable_history?.retained_after_restart ? "YES (local SQLite)" : "Not established"}`,
     `HTTP response metadata (when available): ${JSON.stringify(report.durable_history?.last_http_headers || {})}`,
     `Official source record update observed: ${report.claim_admissibility?.real_source_revision_observed?.admissible ? "YES" : "NO"}`,
-    `Scientific measurement changed: ${(report.comparison?.changes || []).some(change => ["magnitude","mag_type","latitude","longitude","depth_km"].includes(change.field)) ? "YES (observed captured values; statistical significance not implied)" : "NO (in the displayed pair)"}`,
+    `Qualified source-estimate revision observed: ${report.scientific_core_v3?.claim_gates.measured_estimate_change_observed?.admissible ? "YES (source-reported estimate; statistical significance not implied)" : "NO (not established by the method-aware source gate)"}`,
     "This SHA-256 identifies archived bytes, not a verified USGS signature or scientific accuracy claim.",
   ].join("\n");
 }
