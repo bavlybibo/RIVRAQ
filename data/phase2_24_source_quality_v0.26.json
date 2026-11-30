@@ -1,0 +1,78 @@
+{
+  "independently_adjudicated_human_events": 0,
+  "limits": [
+    "Product versions/changes are correlated within earthquake events; not additional sample size.",
+    "Revision comparisons describe included product objects, not past full-event pages.",
+    "Each retained HTTP body is locally hashed; upstream publisher signature and clock attestation are not established.",
+    "This source profile has no external human labels, Claim Engine accuracy or population generalization.",
+    "Displayed origin chains may be capped; count chains_omitted before interpreting field coverage."
+  ],
+  "nested_correlated_units": {
+    "deleted_versions": 7,
+    "duplicate_version_objects": 0,
+    "origin_adjacent_transitions": 15,
+    "origin_transitions_with_qualified_field_change": 15,
+    "origin_versions_visible": 44,
+    "parser_omitted_chains": 0,
+    "product_chains": 127,
+    "product_versions": 436,
+    "revision_chains": 81
+  },
+  "nested_source_product_type_counts": {
+    "dyfi": 127,
+    "event-sequence": 20,
+    "ground-failure": 26,
+    "impact-link": 1,
+    "impact-text": 2,
+    "internal-moment-tensor": 7,
+    "internal-origin": 2,
+    "losspager": 58,
+    "moment-tensor": 29,
+    "oaf": 20,
+    "origin": 44,
+    "phase-data": 40,
+    "shakemap": 60
+  },
+  "origin_transition_blocked_change_reasons": {
+    "MAGNITUDE_METHOD_CHANGED_REPORTED_METHOD": 1
+  },
+  "population_scope": "Fixed November 2026 24-event reconnaissance, NOT future December prospective study",
+  "reconciliation_counts": {
+    "JSON_CONTENT_MATCH_ONLY": 24
+  },
+  "reported_event_summary_quality": {
+    "event_time_utc_range": [
+      "2026-11-15T04:02:20.087000+00:00",
+      "2026-11-21T15:00:13.140000+00:00"
+    ],
+    "event_to_local_capture_lag_days_min_median_max": [
+      8.8,
+      11.89,
+      15.25
+    ],
+    "magnitude_type_frequency": {
+      "mb": 11,
+      "md": 1,
+      "mww": 12
+    },
+    "reported_magnitude_observed_range": [
+      4.5,
+      6.8
+    ],
+    "valid_reported_lon_lat": 24
+  },
+  "sampling_units": {
+    "events_with_any_included_product_history": 17,
+    "events_with_included_origin_product_revision": 12,
+    "independent_event_cluster_candidates": 24
+  },
+  "schema": "rivraq-phase2-direct-source-quality-v1",
+  "source_grade": "LOCAL_DIRECT_HTTP_BODY_AND_RECEIPT_NO_USGS_SIGNATURE",
+  "source_zip_sha256": "8fc4367a0b308e051a79c9d60a24a8f3c716fc522ac51b28a68668b1699f6895",
+  "visible_origin_field_states": {
+    "depth:PRESENT": 44,
+    "latitude:PRESENT": 44,
+    "longitude:PRESENT": 44,
+    "magnitude:PRESENT": 44
+  }
+}

@@ -1,0 +1,74 @@
+# GenHacks 2026 submission gate (updated Nov 30, 2026)
+
+Sources: [official rules](https://genhacks-open.devpost.com/rules), [overview/requirements/rubric](https://genhacks-open.devpost.com/), [Devpost global exceptions](https://help.devpost.com/article/144-what-are-the-standard-exceptions-for-global-eligibility).
+
+## Confirmed rules
+
+- Age **13+**, current **student**; team any size, no companies or professional organizations.
+- All countries other than Devpost standard exceptions; **Egypt is not listed**, subject to individual legal eligibility/prize conditions.
+- Work starts after November 1, 2026. Open-source libraries/APIs/templates/AI allowed with disclosure. Prestarted or copied projects disqualified.
+- Tracks: Healthcare & Environmental; Robotics & IoT; AI/Agentic/Cybersecurity/Dev Tools; Open. Open is safest by current product scope; ask organizers before asserting specific-category fit.
+- Judges: Impact **25%**, Technical Execution **25%**, Creativity **25%**, Presentation **25%**.
+- Deadline **Dec 26, 2026, 5:00 PM EST / Dec 27 00:00 Cairo**. Submit early.
+
+## Current gate and action checklist
+
+**v0.27 Codex reproducibility gate (Nov 30):** `AGENTS.md`, two repository
+skills, an architecture/product handoff and an explicit browser-visual QA
+matrix are packaged for independent Codex review. The new QA driver records
+real Python/Node/HTTP test outcomes and distinguishes `BLOCKED` real Chromium
+from `PASS`; it does not invent missing screenshots or independent judges.
+See `CODEX_PROJECT_HANDOFF.md` and `CODEX_TEST_PLAN.md`. Actual browser-pixel
+and physical phone gates remain unchecked until run successfully.
+
+**v0.26 methodological lock (Nov 30):** The manifest-verified 24-event source
+archive now has an independently reproducible descriptive quality JSON. In the
+November reconnaissance cohort, **17/24** events have included product
+revisions and **12/24** have `origin` revisions; **436** nested versions are
+not additional earthquakes. The future human-review evaluator now reports
+source-change, local-integrity and fixed-withheld guardrail families separately
+and requires the frozen `RIVRAQ-P2-DEC2026-V1` protocol ID and consistent
+adjudicator. **0 actual independently adjudicated cases**; see
+[v0.26 evidence and evaluation](PHASE2_QUALITY_AND_EVALUATION_V0.26.md).
+
+**v0.25 direct-source update (Nov 30 UTC):** The fixed November reconnaissance
+cohort is now **24/24 directly HTTP-captured with exact local response/receipt
+pairs**. All 24 decoded JSON bodies match the earlier web-extracted text, but
+**0/24** stored raw byte strings are identical. **436** nested product-version
+identities/payloads agree with zero added/missing versions. This is **not** the
+independent December holdout and does **not** establish USGS signing or engine
+accuracy. See [v0.25 audited result](PHASE2_DIRECT_RECAPTURE_V0.25.md).
+
+- [x] Independent base code archived locally in Git as `v0.14.0-audited-baseline` (Nov 29; not independently timestamped).
+- [x] Local source corpus and limits documented; original response hashes pinned.
+- [x] Disclosure and third-party-license inventory written.
+- [x] Local read-only demo and independent exact-byte demonstration data built; original source links present and frozen.
+- [x] Reproducible source archive, per-file SHA-256 manifest, one-click offline demo and local full app launchers prepared.
+- [x] Source-derived Python and Node regression tests and CI workflow prepared (**local** runs green; hosted CI not yet exercised).
+- [x] Phase-1 method-aware Passport v4, missing/deleted-data and signed-legacy regression tests implemented; fresh-directory ZIP relocation and offline lockfile dependency install passed locally.
+- [x] Phase-2 held-out dataset selection/freeze, source-grain quality audits and prediction-blind review templates implemented; **synthetic pipeline tests only**.
+- [x] Phase-2 external source reconnaissance: 107-frame browser transcript, 24 distinct event-history JSON texts with transparent **web-extraction grade**, 436 nested versions, 81 revision chains and 0 development overlaps; **not** certified original source bytes.
+- [x] Phase-2 v0.19 offline AR/EN review observatory and an independently replaying ZIP/reconciliation gate; supports opt-in recapture of the exact 24 event IDs, local byte/semantic/product-drift categories and a persistent failed-attempt log. UI DOM tests pass; **Chromium pixel/device QA not passed**.
+- [x] v0.20 source capture security: reject redirects before follow-up requests, reject unexpected final URL/non-200 status before saving, carry HTTP acquisition metadata, and retain all pinned source bytes unchanged.
+- [x] v0.20 fixed-baseline origin assertion replay: numeric field agreement/revision/method exclusion/missingness/deletion, bilingual compact inspection, and independent source-derived read-only judge preview. Descriptive source records, not location significance or claim accuracy.
+- [x] v0.21 Critical Evidence Inspector: source-SHA-bound Passport/stress-test responses, bounded *synthetic* earlier-version/field knockouts, recomputed v4 loss-of-support verdicts, English/Arabic mobile-friendly inspection, and read-only source-derived judge preview. No synthetic response masquerades as upstream source or independent validation.
+- [x] v0.22 retrospective source admission: direct Phase-2 frame and research-event capture reject redirects, absent/non-200 status, wrong URL, non-JSON content and oversized bodies, with explicit conservative receipt provenance grade. Independent holdout evaluation cannot promote user-supplied unverified frame; Arabic v4 interpretation now distinguishes a missing earlier version from incompatible measurement methods. Original archived bytes unchanged.
+- [x] v0.23 future-evaluation mathematics and UI status: separate correlated claim-row versus earthquake-event-level false-support fractions, nominal Cohen's kappa with undefined-case handling, protocol/reviewer-ID consistency checks, bilingual release-dated validation ledger and new contrast token assertions. **Synthetic tests only; 0 genuine external human judgments.**
+- [x] v0.24 offline source-only reviewer workbook: accepted captured-source/product-version fields, actual previous included version, clear deleted/missing statuses, eight source questions and matching case IDs, no engine predictions or JavaScript; locally checksum-locked and regenerated before scoring; prominently identifies imported unverified frames as **PRACTICE ONLY**. Validated only through synthetic source/reviewer fixtures, not actual independent review.
+- [x] Reconcile the **existing 24 fixed web-text reconnaissance event IDs** against actual original HTTP responses/receipts (**24/24 direct recaptures**, 24 JSON-content matches, 0 exact-byte matches, no replacement IDs); this is **not** the future prospective holdout.
+- [ ] Freeze the **separate prospective sampling frame** and acquire original USGS responses for up to 24 newly selected event clusters, retaining strict HTTP 200/exact URL receipts. **0 qualifying newly sampled holdout captures** in this environment; no substituted data.
+- [ ] Collect independently completed blind labels from two human reviewers and adjudicate conflicts (0 completed here).
+- [ ] Run event-cluster-aware external prediction evaluation against genuine labels and disclose denominators; **no independent accuracy result yet**.
+- [ ] Hosted CI's real Chromium/browser-layout job run and artifacts inspected. A configured workflow is **not** proof of a passing remote job.
+- [ ] Browser/pixel gate rerun in a reachable environment: official rules were visually reviewed, but the hosted browser could not connect to the isolated local `127.0.0.1` app, and the executor's Chromium target was missing on Nov 30. DOM tests and real-loopback HTTP smoke do not replace this.
+- [ ] Independent expert review of comparable magnitudes, affected source units and event-level methodology; existing curated fixture tests do not establish external validity.
+- [ ] Original project-code license **selected by project owner** and applied.
+- [ ] Confirm actual current student enrolment, age, Egyptian residency and permitted prize receipt; personal verification cannot be performed by code.
+- [ ] Confirm official work chronology via authentic original files/logs if challenged; no false date assertions.
+- [ ] Public GitHub repository and source link created; do **not** publish secret local signing keys / SQLite or personal information.
+- [ ] Hosted judge-ready read-only demo URL tested incognito on computer and phone (local-only preview is ready).
+- [ ] YouTube/Vimeo **<=3-minute** video uploaded with embedding on, and verified in Devpost draft.
+- [ ] Devpost page name, pitch, story (inspiration, build, lessons, challenges), tags, track, teammates, code/demo links filled.
+- [ ] Click final Submit; verify **submitted**, not just saved draft.
+
+The last six categories cannot be truthfully checked off by internal unit tests or without user account actions and real participants.

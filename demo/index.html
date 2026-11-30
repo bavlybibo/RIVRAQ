@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#081923">
+  <meta name="description" content="RIVRAQ: inspect real archived earthquake-product revisions and the limits of evidence-backed claims.">
+  <title>RIVRAQ — Truth needs a trail</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#investigate">Skip to evidence</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="RIVRAQ home"><span class="brand-mark">R<span class="mark-small">/</span></span><span>RIVRAQ <small>RESEARCH PREVIEW</small></span></a>
+    <nav aria-label="Main navigation"><a href="#investigate" data-i18n="nav_evidence">Evidence</a><a href="#method" data-i18n="nav_method">Method</a></nav>
+    <button type="button" id="language" class="lang-button" aria-label="Switch language">العربية</button>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="eyebrow"><span class="signal"></span><span data-i18n="hero_eyebrow">SCIENTIFIC CHANGE · EXPLAINED WITH EVIDENCE</span></p>
+        <h1 id="hero-title" data-i18n="hero_title">Truth needs <em>a trail.</em></h1>
+        <p class="hero-description" data-i18n="hero_description">Earthquake reports evolve. RIVRAQ shows what the source actually revised — and where the evidence stops.</p>
+        <div class="hero-actions">
+          <a href="#investigate" class="primary-button" data-i18n="start">Investigate a real case ↗</a>
+          <a href="#method" class="text-link" data-i18n="how">How verification works</a>
+        </div>
+        <div class="hero-disclosure"><span class="thin-line"></span><span data-i18n="hero_disclosure">Real archived USGS product bytes. Not live alerts. Not USGS-endorsed.</span></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-oval"><div class="latitude latitude-a"></div><div class="latitude latitude-b"></div><div class="longitude longitude-a"></div><div class="longitude longitude-b"></div><div class="meridian-stroke"></div><div class="orbit-trace"></div><div class="evidence-node node-a"></div><div class="evidence-node node-b"></div></div>
+        <div class="hero-visual-caption"><span>EARTH RECORD</span><strong>SOURCE / VERSION / EVIDENCE</strong></div>
+      </div>
+    </section>
+    <section class="proof-strip" aria-label="Research facts">
+      <div><strong id="fact-responses">3</strong><span data-i18n="fact_responses">Archived source responses</span></div>
+      <div><strong id="fact-versions">71</strong><span data-i18n="fact_versions">Nested product versions</span></div>
+      <div><strong id="fact-chains">15</strong><span data-i18n="fact_chains">Revised product chains</span></div>
+      <p data-i18n="facts_note">These are different units. No claim of independent sampling or statistical accuracy.</p>
+    </section>
+    <section class="investigation" id="investigate" aria-labelledby="investigation-title">
+      <div class="section-heading"><p class="eyebrow" data-i18n="path_eyebrow">A THREE-STEP INVESTIGATION</p><h2 id="investigation-title" data-i18n="path_title">From an update to a defensible conclusion.</h2><p data-i18n="path_description">Choose a preserved event, inspect two actual versions of one source product, then inspect the evidence contract for any claim.</p></div>
+      <div class="workbench">
+        <aside class="step-panel">
+          <div class="step-heading"><span>01</span><div><small data-i18n="step_1_kicker">CHOOSE</small><h3 data-i18n="step_1_title">A real source event</h3></div></div>
+          <label for="event-select" data-i18n="event_label">Archived USGS event</label>
+          <select id="event-select" aria-describedby="source-limit"><option>Loading archived cases…</option></select>
+          <label for="product-select" data-i18n="product_label">Product history</label>
+          <select id="product-select"><option>Loading…</option></select>
+          <div class="case-meta" id="case-meta" aria-live="polite"></div>
+          <p id="source-limit" class="source-limit" data-i18n="source_limit">One ComCat response can contain earlier product objects. It cannot recreate full historical event pages.</p>
+        </aside>
+        <div class="analysis-panel">
+          <div class="step-heading"><span>02</span><div><small data-i18n="step_2_kicker">COMPARE</small><h3 data-i18n="step_2_title">What changed — exactly?</h3></div></div>
+          <div class="time-row"><div><small data-i18n="earlier">EARLIER PRODUCT VERSION</small><strong id="prior-clock">—</strong></div><div class="time-separator" aria-hidden="true">→</div><div><small data-i18n="selected">SELECTED PRODUCT VERSION</small><strong id="latest-clock">—</strong></div></div>
+          <div class="difference-head"><h4 data-i18n="diff_title">Source-reported differences</h4><span id="difference-count">—</span></div>
+          <div class="difference-list" id="differences"><p class="loading">Reading original bytes…</p></div>
+          <p class="science-caution" id="science-caution">A changed source estimate is not movement of the physical earthquake.</p>
+        </div>
+        <div class="claim-panel">
+          <div class="step-heading"><span>03</span><div><small data-i18n="step_3_kicker">VERIFY</small><h3 data-i18n="step_3_title">What can we conclude?</h3></div></div>
+          <label for="claim-select" data-i18n="claim_label">Choose a claim to inspect</label>
+          <select id="claim-select"></select>
+          <div class="claim-result" aria-live="polite"><span class="claim-verdict" id="claim-verdict">—</span><h4 id="claim-title">—</h4><p id="claim-explanation">—</p><div class="missing-proof" id="missing-proof" hidden><strong data-i18n="required_next">Still needed</strong><p id="missing-text"></p></div></div>
+          <p class="claim-warning" data-i18n="claim_warning">A valid local signature never establishes publisher authenticity, hazard prediction, or scientific significance.</p>
+        </div>
+      </div>
+    </section>
+    <section class="replay-section" id="replay" aria-labelledby="replay-title">
+      <div class="replay-intro"><p class="eyebrow" data-i18n="replay_kicker">THE EVIDENCE AFTER AN UPDATE</p>
+        <h2 id="replay-title" data-i18n="replay_title">Does the next record still agree?</h2>
+        <p data-i18n="replay_description">Compare each reported origin value with the first version actually included in this saved source response — without pretending to prove scientific significance.</p>
+      </div>
+      <div class="replay-scope" id="replay-scope" aria-live="polite">Reading available product versions…</div>
+      <div class="replay-grid" id="replay-grid" aria-live="polite"></div>
+      <p class="replay-disclosure" data-i18n="replay_disclosure">A changed reported estimate is not a moving earthquake. Publisher authentication, unknown earlier history and measurement uncertainty remain separate questions.</p>
+    </section>
+    <section class="demo-criticality" aria-labelledby="demo-criticality-title">
+      <div><p class="eyebrow" data-i18n="criticality_kicker">SOURCE EVIDENCE / CONTROLLED STRESS TEST</p>
+        <h2 id="demo-criticality-title" data-i18n="criticality_title">Which conclusion relies on which evidence?</h2>
+        <p class="criticality-subtitle" data-i18n="criticality_intro">Remove one field in a temporary hypothetical copy; re-run the same scientific rules. The original USGS bytes stay unchanged.</p></div>
+      <span class="demo-criticality-flag" data-i18n="criticality_flag">SIMULATED · NOT AN OBSERVATION</span>
+      <div class="demo-criticality-grid" id="demo-criticality-grid" aria-live="polite"></div>
+      <p class="demo-criticality-disclosure" data-i18n="criticality_caveat">This is a limited sensitivity test, not causal attribution or independent scientific validation. No synthetic body was saved or signed.</p>
+    </section>
+    <section class="source-section" aria-labelledby="source-title">
+      <div><p class="eyebrow" data-i18n="source_eyebrow">EXACT SOURCE TRAIL</p><h2 id="source-title" data-i18n="source_title">Don’t trust the card. Inspect the bytes.</h2><p data-i18n="source_text">The original archived ComCat response is retained unmodified. Its SHA-256 is an integrity fingerprint, not a signed USGS attestation.</p></div>
+      <div class="source-card"><span data-i18n="hash_label">ORIGINAL RESPONSE SHA-256</span><code id="source-hash">—</code><span id="selected-pointer" class="source-pointer">—</span><div class="source-actions"><a id="download-source" href="#" download data-i18n="download">Download exact source bytes</a><a id="official-source" href="#" target="_blank" rel="noopener noreferrer" data-i18n="official">Official USGS query ↗</a></div></div>
+    </section>
+    <section class="method" id="method"><div><p class="eyebrow" data-i18n="method_kicker">WHY THIS IS DIFFERENT</p><h2 data-i18n="method_title">Evidence first. Certainty last.</h2></div><div class="method-grid"><article><span>01 / IDENTITY</span><h3 data-i18n="m1_title">Same product, not just the same earthquake.</h3><p data-i18n="m1_text">We only compare adjacent versions sharing a contributor, product type and code.</p></article><article><span>02 / INFERENCE</span><h3 data-i18n="m2_title">Missing evidence stays missing.</h3><p data-i18n="m2_text">A new value is not automatically a changed measurement; a changed estimate is not statistically significant relocation.</p></article><article><span>03 / REPLAY</span><h3 data-i18n="m3_title">Proof can travel separately.</h3><p data-i18n="m3_text">The full local RIVRAQ app creates signed, replayable Evidence Passports. This public preview is read-only and intentionally contains no signing key.</p></article></div></section>
+  </main>
+  <footer><div><span class="brand-footer">RIVRAQ</span><p data-i18n="footer_scope">Independent student research prototype. Not an early warning service or an official USGS product.</p></div><div class="footer-links"><a href="https://earthquake.usgs.gov/data/catalog/products.php" target="_blank" rel="noopener noreferrer">USGS ComCat</a><a href="https://genhacks-open.devpost.com/rules" target="_blank" rel="noopener noreferrer">GenHacks rules</a></div></footer>
+</body>
+</html>

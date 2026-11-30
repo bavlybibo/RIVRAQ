@@ -1,0 +1,187 @@
+/* RIVRAQ v0.11 — Human Experience: a real, bundled vector art backdrop,
+   an evidence-first summary and first-class Arabic/English reading directions.
+   Decorative artwork is never presented as a geographic or scientific layer. */
+:root {
+  --human-paper: #fff8f3;
+  --human-lavender: #e1d7ff;
+  --human-sea: #bff1de;
+  --human-gold: #f6d9ac;
+  --human-copy: #d6e3ed;
+  --human-slate: #132238;
+}
+body { background:#081323; }
+.evidence-world-background {
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:#081323 url('/static/evidence_world.svg') center center/cover no-repeat;
+  opacity:1;transform:translateZ(0);
+}
+.evidence-world-background::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,#060e1a36 0%,#08132310 30%,#07111f2a 100%);
+}
+.site-ambient {z-index:0;opacity:.35}
+.site-main,.site-footer,.mobile-section-nav,.topbar {position:relative;z-index:1}
+.site-main>section {scroll-margin-top:122px}
+.topbar {background:#0c162bdc;border-bottom-color:#a4afd343}
+.topbar-inner {gap:clamp(12px,1.5vw,27px)}
+.topnav {gap:clamp(10px,1.12vw,19px)}
+.topnav a {white-space:nowrap}
+.top-actions {gap:10px}
+.language-toggle {
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:101px;min-height:43px;padding:9px 13px;
+  border:1px solid #a9b5cf8f;border-radius:10px;background:#293756b0;
+  color:#f6f0ff;font-family:inherit;font-size:13px;font-weight:730;
+  cursor:pointer;transition:background .2s,border-color .2s;
+}
+.language-toggle:hover,.language-toggle:focus-visible {border-color:#c9d9fa;background:#405174}
+.language-toggle:focus-visible,:where(a,button,input,summary):focus-visible {
+  outline:3px solid #f6d9ac;outline-offset:3px;
+}
+.skip-to-answer {position:fixed;top:-100px;left:16px;z-index:100;padding:12px 17px;border-radius:9px;
+  background:#f2e5ff;color:#14233b;font-weight:800}
+.skip-to-answer:focus {top:12px}
+
+/* A deliberate first screen: scientific conclusion, limitations, then sources. */
+.human-answer-stage {
+  position:relative;isolation:isolate;overflow:hidden;margin:-6px 0 54px;
+  border:1px solid #b2b4df93;border-radius:22px;
+  background:linear-gradient(109deg,#162c43f5 0%,#1a2842ee 55%,#2b2a48f1 100%);
+  box-shadow:0 24px 77px #030b1abe,inset 0 1px #f4e3ff38;
+}
+.human-answer-stage::before {content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 52% 100% at 101% 0%,#948ad846,transparent 78%),
+   radial-gradient(ellipse 65% 100% at 0% 105%,#54a79928,transparent 76%),
+   url('/static/evidence_world.svg') right 43% / 1080px auto no-repeat;opacity:.38;
+}
+.human-answer-stage::after {content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#a6f5df 0%,#d7bffc 53%,#f6d5a9 100%)}
+.human-answer-top {display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:24px clamp(20px,3vw,42px) 0}
+.human-answer-kicker {font-size:11px;font-weight:820;letter-spacing:.12em;color:#e8d7ff}
+.human-reading-time {font-size:12px;color:#d5e0ef;border:1px solid #7386a4;padding:7px 10px;border-radius:100px;white-space:nowrap}
+.human-answer-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(265px,.75fr);gap:clamp(19px,3vw,48px);
+  align-items:center;padding:16px clamp(20px,3vw,42px) clamp(25px,3vw,39px)}
+.human-answer-copy {min-width:0}
+.human-answer-status {display:inline-flex;align-items:center;gap:10px;font-weight:760;
+  color:#c5f4df;font-size:12px;margin-bottom:12px}
+.human-status-orb {width:9px;height:9px;flex:none;border-radius:50%;background:#bcefd9;
+  box-shadow:0 0 0 5px #a7f3d51d,0 0 23px #a7e6d56a}
+.human-answer-status.synthetic {color:#ffdfb7}.human-answer-status.synthetic .human-status-orb {background:#f6c78d}
+.human-answer-title {font-weight:740;letter-spacing:-.025em;color:#e5d9ff;font-size:clamp(16px,1.9vw,21px);margin:0 0 12px}
+#human-verdict {font-size:clamp(24px,2.7vw,39px);line-height:1.17;color:#fff9f0;letter-spacing:-.042em;
+  max-width:22ch;margin:0 0 12px;font-family:Georgia,"Times New Roman",serif;font-weight:580}
+#human-reason {max-width:70ch;line-height:1.72;color:#d8e6f0;font-size:clamp(13px,1vw,15px);margin:0 0 24px}
+.human-answer-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.human-answer-metrics>div {border:1px solid #7085a390;background:#101f34a8;border-radius:11px;padding:14px 16px;min-width:0}
+.human-answer-metrics span {display:block;color:#c9c6e9;font-size:11px;font-weight:750;letter-spacing:.02em;line-height:1.4}
+.human-answer-metrics strong {display:block;margin-top:9px;color:#fcf6ef;font-size:clamp(12px,.94vw,15px);line-height:1.45;overflow-wrap:anywhere}
+.human-answer-actions {display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;margin-top:22px}
+.human-answer-actions a {font-size:13px;font-weight:760;line-height:1.4;color:#d8cafd;text-underline-offset:5px}
+.human-answer-primary {display:inline-flex;justify-content:center;align-items:center;gap:10px;
+  min-height:47px;border-radius:10px;text-decoration:none;padding:12px 19px;
+  background:linear-gradient(112deg,#c5f1df,#e5d4fb);color:#17283d!important;
+  box-shadow:0 10px 28px #89e5cf29}
+.human-answer-primary:hover {filter:brightness(1.07)}
+.human-explainer {align-self:stretch;display:flex;flex-direction:column;justify-content:center;
+  background:#0d1b32a8;border:1px solid #918eb48b;border-radius:16px;padding:24px 25px;
+  box-shadow:inset 0 1px #fff5fc18}
+.human-explainer-kicker {color:#f0dcff;font-size:11px;font-weight:830;letter-spacing:.09em;line-height:1.5}
+.human-explainer ol {list-style:none;margin:19px 0 0;padding:0;display:grid;gap:19px}
+.human-explainer li {display:flex;align-items:flex-start;gap:14px}
+.human-explainer li>span {display:grid;place-items:center;min-width:31px;height:31px;border:1px solid #b0acd0;
+  border-radius:9px;background:#34415e;color:#ece0ff;font:750 12px Arial,sans-serif}
+.human-explainer strong {font-size:14px;line-height:1.45;color:#fff7f2}
+.human-explainer small {display:block;font-size:12px;color:#cad6e6;line-height:1.65;margin-top:4px}
+
+/* The main map is an actual source-coordinate view, never the illustration. */
+.map-card {border-color:#869ab4a6;box-shadow:0 23px 48px #020a17c7}
+.map-view-options {overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#819fb8 #14253d}
+.map-view-button {flex-shrink:0;min-height:42px;white-space:nowrap}
+.map-surface {border-top:1px solid #7f94ac65}
+.map-loading-note,.map-health,.map-foot {line-height:1.6}
+.map-health-copy strong {font-size:12px;line-height:1.5}
+.map-source-pill {font-size:10px}
+.passport-claim-name strong,.version-inspector-description {line-height:1.65}
+.passport-claim-summary {min-height:75px}
+.passport-claim[open] {box-shadow:0 11px 26px #060d208c,inset 0 1px #f6eaff18}
+.passport-claim:not([open]) summary:hover {background:#3442629c}
+.source-feedback,.version-feedback {line-height:1.6}
+
+/* Arabic interface: geometry and hashes remain LTR, linguistic layout is RTL. */
+html[lang="ar"] body {font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.65}
+html[lang="ar"] .hero-copy h1,html[lang="ar"] #human-verdict,
+html[lang="ar"] .passport-heading h3 {font-family:Tahoma,"Segoe UI",Arial,sans-serif;letter-spacing:-.025em}
+html[lang="ar"] #human-verdict {max-width:31ch;font-weight:730}
+html[lang="ar"] .human-answer-title {letter-spacing:0}
+html[lang="ar"] .human-answer-kicker,html[lang="ar"] .human-explainer-kicker,
+html[lang="ar"] .hero-copy .overline {letter-spacing:.01em}
+html[dir="rtl"] .human-explainer ol,html[dir="rtl"] .human-answer-stage,
+html[dir="rtl"] .hero-copy {text-align:right}
+html[dir="rtl"] #map-surface,html[dir="rtl"] #map-connecting,
+html[dir="rtl"] #geo-svg,html[dir="rtl"] .maplibre-layer,
+html[dir="rtl"] .leaflet-layer,html[dir="rtl"] .map-controls,
+html[dir="rtl"] .map-coordinate,html[dir="rtl"] .map-scale,
+html[dir="rtl"] .version-diff-table,html[dir="rtl"] .version-version-track,
+html[dir="rtl"] .passport-proof-lines code,html[dir="rtl"] code,
+html[dir="rtl"] #version-event-id,html[dir="rtl"] #event-id {direction:ltr;text-align:left;unicode-bidi:isolate}
+html[dir="rtl"] .human-answer-metrics strong {unicode-bidi:plaintext}
+html[dir="rtl"] .hero-copy {padding-right:clamp(28px,4vw,68px);padding-left:0}
+html[dir="rtl"] .hero-brief {right:auto;left:clamp(22px,3vw,50px)}
+html[dir="rtl"] .hero-planet-scene {right:auto;left:1%}
+html[dir="rtl"] .hero-archive {right:auto;left:14%}
+html[dir="rtl"] .hero-journey {left:auto;right:clamp(28px,4vw,68px)}
+html[dir="rtl"] .hero-evidence-chip {right:auto;left:4%}
+html[dir="rtl"] .hero-cartography-note {right:auto;left:24px}
+html[dir="rtl"] .map-controls {right:13px;left:auto}
+html[dir="rtl"] .map-context-tag {left:72px;right:auto}
+html[dir="rtl"] .map-north {left:13px;right:auto}
+html[dir="rtl"] .topbar-cta span:last-child {transform:scaleX(-1)}
+
+@media(max-width:1180px) {
+  .topnav {gap:10px}.top-actions .local-label {display:none}
+  .human-answer-grid {grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr);gap:21px}
+}
+@media(max-width:900px) {
+  .human-answer-grid {grid-template-columns:1fr}
+  .human-explainer {padding:18px 22px}
+  .human-explainer ol {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .human-explainer li {gap:8px}
+  .human-answer-stage::before {background-size:850px auto}
+}
+@media(max-width:700px) {
+  .topnav {display:none}
+  .topbar-cta {display:none}
+  .topbar-inner {justify-content:space-between}
+  .language-toggle {min-height:40px;padding:7px 11px}
+  .human-answer-stage {border-radius:16px;margin:0 0 37px}
+  .human-answer-top {padding-top:22px}
+  .human-answer-grid {padding-top:14px}
+  .human-answer-metrics {grid-template-columns:1fr 1fr}
+  .human-answer-metrics>div:last-child {grid-column:1/-1}
+  .human-explainer ol {grid-template-columns:1fr;gap:13px}
+  .human-explainer li {align-items:center}
+  .human-explainer small {margin-top:1px}
+  .human-answer-actions {gap:14px}
+  .site-ambient {opacity:.18}
+  html[dir="rtl"] .hero-copy {padding:53px 22px 0}
+  html[dir="rtl"] .hero-planet-scene {right:-24%;left:auto}
+  html[dir="rtl"] .hero-archive {right:2%;left:auto}
+  html[dir="rtl"] .hero-brief {left:auto;right:auto}
+  html[dir="rtl"] .hero-journey {left:17px;right:17px}
+}
+@media(max-width:430px) {
+  .human-reading-time {display:none}
+  .human-answer-metrics {grid-template-columns:1fr;gap:8px}
+  .human-answer-metrics>div:last-child {grid-column:auto}
+  .human-answer-metrics>div {padding:12px 14px}
+  .human-answer-actions .human-answer-primary {width:100%}
+  .source-picker {grid-template-columns:1fr}
+  .source-tab {min-height:61px}
+  .human-answer-title {font-size:17px}
+  #human-verdict {font-size:25px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .language-toggle,.human-answer-primary {transition:none}
+  .evidence-world-background {transform:none}
+}

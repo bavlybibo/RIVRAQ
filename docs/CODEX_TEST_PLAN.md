@@ -1,0 +1,94 @@
+# RIVRAQ — Codex QA plan and evidence ledger
+
+**Use after opening the `rivraq/` repo.** The QA driver operates from the
+repo checkout or its parent, writes reports **outside** the tracked `rivraq/`
+source folder and uses an OS-selected local port; no USGS network is needed
+for the default gate.
+
+## Commands
+
+```bash
+# From the directory containing rivraq/:
+python -m rivraq.tools.codex_qa
+
+# Hard release gate: requires a real Playwright-compatible Chromium.
+python -m rivraq.tools.codex_qa --visual --require-visual
+
+# Custom artifact directory and explicit browser executable when needed:
+RIVRAQ_BROWSER_EXECUTABLE=/absolute/path/to/chromium \
+  python -m rivraq.tools.codex_qa --visual --require-visual \
+  --out /absolute/path/to/RIVRAQ_CODEX_QA
+
+# Or while your terminal is INSIDE rivraq/:
+python -m tools.codex_qa --visual --require-visual
+```
+
+Outputs: `RIVRAQ_CODEX_QA/LATEST_REPORT.json`, uniquely named
+`RIVRAQ_CODEX_QA/run-*/REPORT.json`, individual command logs and
+`run-*/viewport_screenshots/*.png` + `*.json` **only when an actual browser
+is available**. Do not package QA images/temporary data with the
+public app. The command exits `0` only when all **required** steps pass,
+`1` for actual failures, and `2` when a required browser test is blocked.
+
+## Automated coverage
+
+| Gate | Tool | What a PASS means | What it does *not* mean |
+| --- | --- | --- | --- |
+| Python science/security/API | unittest discovery | Current local examples and scientific guardrails execute | Independent scientific truth or future holdout accuracy |
+| JS DOM | `npm test` | UI contract/interaction tests on jsdom | Real fonts, pixels, GPU or a physical phone |
+| Local HTTP integration | `tests.smoke_browser` | Actual app process, eight deep URLs, core data and signed replay | Online hosting or visual layout |
+| Real routed browser | `tests.visual_responsive_qa` | Screenshots/geometry across English/Arabic routes, relevant mobile/desktop widths, focus and basic evidence fixtures | Android/iOS physical device behavior or human usability |
+| Map request lifecycle | `tests.map_network_qa` | Map only requests online imagery on Explore; leave/suspend/offline transitions work | Third-party tile reachability, public provider SLA, map factual completeness |
+| Source archive replay | `tools.phase2_source_quality` (separate archive) | Fixed-source archive receipts, manifests, field/version counts verified | Upstream USGS signed authorship or claim accuracy |
+| Relocated release ZIP | `tools.fresh_environment_qa` | ZIP manifest, extracted app/demo and subprocess smoke pass | Genuine fresh online dependency installation unless explicitly exercised |
+
+When Chromium is absent, the QA driver records visual and map stages as
+`BLOCKED` and `--require-visual` exits `2`. Do not quietly treat that as a
+successful release. The bare baseline command may exit `0` with optional
+visual tests `NOT_RUN`; inspect `REPORT.json` before any readiness claim.
+
+## Browser and accessibility checklist
+
+- Viewports: 320, 360, 390, 430, 768, 1024, 1440, 1920 CSS px on Overview
+  and Explore; 390 and 1440 CSS px on Compare, History, Passport, Lab, Verify,
+  Research; **both languages** throughout.
+- Read every screenshot, not only the aggregate count: headline/title
+  wrapping, card density, actionable labels, footer/sticky navigation, map
+  controls and attribution, planet/globe frame, long source hashes and IDs.
+- Keyboard only: visible focus, navigation order, route-change focus, modal
+  and responsive drawer escape behavior. Confirm semantic labels with a
+  screen reader manually where available.
+- Motion: enable `prefers-reduced-motion: reduce`; no incessant background
+  shifts or flashing; critical facts remain legible without animation.
+- Data views: actual saved source vs labelled synthetic demo, evidence
+  `SUPPORTED` vs `WITHHELD`, deleted/method-incompatible/missing records,
+  original source link and exported verification path.
+- Map: default offline basemap is not disguised as online tiles; online map
+  requires clear user activation and discloses external tile requests. Test
+  provider failure and return to offline mode.
+- Contrast and touch: numerical token audits are not a substitute for
+  rendered-color/gradient inspection; ensure mobile controls are reachable.
+- Final physical-device check: Android Chrome + iOS Safari, portrait and
+  landscape, Arabic and English, one-click Windows launch and reduced motion.
+  These remain `PENDING` until humans actually perform them.
+
+## Defect severity and stop-ship rules
+
+| Priority | Example | Decision |
+| --- | --- | --- |
+| **P0** | Invented/overstated scientific claim, source mismatch, invalid archive integrity result, private key shipped, broken main journey | Stop release immediately |
+| **P1** | Mobile overflow hiding actions, Arabic RTL/focus failure, map activation crash, ambiguous data provenance | Fix and rerun browser gate before submission |
+| P2 | Nonessential animation, spacing imbalance, nonblocking microcopy, small visual polish | Fix only after P0/P1 and QA coverage |
+
+Each defect gets route, locale, viewport, exact repro, expected/actual,
+screenshot or log, scientific implication where relevant, patch and retest.
+Avoid visual tweaks not supported by evidence of a problem.
+
+## Release and GenHacks criteria
+
+The judge-facing release must include both local launchers, a read-only demo,
+source/attribution inventory, source-led project story, reproducible science
+and credible labels. GenHacks public deliverables and human eligibility are
+tracked in `GENHACKS_SUBMISSION_CHECKLIST.md`; **they are not automatically
+validated or submitted by this driver**. The user decides on the code license
+and authorizes any public repository, video and final Devpost submission.

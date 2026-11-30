@@ -1,0 +1,63 @@
+/* v0.21: low-motion, readable sensitivity inspector, nested within Passport. */
+.criticality-panel{position:relative;min-width:0;margin:0 clamp(14px,2.5vw,29px) 24px;
+  padding:clamp(19px,2.3vw,28px);border:1px solid #82b6b99a;border-radius:19px;
+  background:radial-gradient(ellipse at 100% 0%,#27526488,transparent 58%),
+  linear-gradient(135deg,#10283b,#183047 60%,#162b40);
+  color:#eef8f7;box-shadow:0 20px 35px #07142236}
+.criticality-panel *{box-sizing:border-box}
+.criticality-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:18px}
+.criticality-heading>div{min-width:0;flex:1 1 300px}
+.criticality-eyebrow{display:block;font-size:11px;font-weight:850;letter-spacing:.105em;color:#9ff1df}
+.criticality-heading h4{font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,3vw,34px);
+  letter-spacing:-.028em;font-weight:570;line-height:1.2;margin:10px 0 8px;color:#fff8ee}
+.criticality-heading p{font-size:14px;max-width:66ch;line-height:1.7;color:#d1e5ed;margin:0}
+.criticality-hypothesis{display:inline-flex;border-radius:100px;border:1px solid #efcd9699;
+  background:#5a432c5e;padding:8px 12px;font-size:10px;font-weight:850;letter-spacing:.065em;color:#ffe1a6;
+  white-space:nowrap}
+.criticality-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:23px}
+.criticality-metric{min-width:0;display:flex;align-items:center;gap:13px;padding:13px 16px;
+  background:#0d2132aa;border:1px solid #6693956c;border-radius:12px}
+.criticality-metric strong{font-size:33px;font-weight:700;color:#d4f7e8;font-variant-numeric:tabular-nums}
+.criticality-metric span{font-size:13px;line-height:1.5;color:#d6e7ed;overflow-wrap:anywhere}
+.criticality-reading{font-size:14px;line-height:1.7;color:#e6f0ee;margin:17px 0 13px}
+.criticality-list{display:grid;gap:9px}
+.criticality-test{min-width:0;border-radius:11px;overflow:hidden;border:1px solid #739ca48a;background:#12283a99}
+.criticality-test[open]{border-color:#b5dbc3b3;background:#142e40}
+.criticality-test-heading{cursor:pointer;list-style:inside;display:flex;gap:12px;justify-content:space-between;
+  align-items:center;padding:14px 16px;color:#f0f8f5;min-width:0}
+.criticality-test-heading::-webkit-details-marker{display:none}
+.criticality-test-title{display:grid;gap:4px;min-width:0}
+.criticality-test-title strong{font-size:14px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+.criticality-test-title small{font-size:11px;color:#bad3dc;line-height:1.4}
+.criticality-result{font-size:11px;font-weight:760;padding:7px 10px;border-radius:9px;
+  text-align:center;flex:0 0 auto;max-width:43%;line-height:1.5}
+.criticality-loss{color:#ffe4af;background:#5b432e;border:1px solid #c7a676}
+.criticality-stable{color:#d1f8e5;background:#1d4a40;border:1px solid #5d9f8a}
+.criticality-test-body{border-top:1px solid #587c87a3;padding:14px 16px 16px;display:grid;gap:11px}
+.criticality-test-body p{font-size:13px;line-height:1.65;margin:0;color:#d2e6eb}
+.criticality-verdicts{display:grid;gap:8px}
+.criticality-verdict-line{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  padding:9px 11px;border:1px solid #698e9070;border-radius:9px;background:#102b3c}
+.criticality-verdict-line strong{font-size:13px;font-weight:630;color:#eaf3ef}
+.criticality-verdict-line span{color:#b3eed5;font-weight:760;font-size:12px}
+.criticality-verdict-lost{border-color:#ad8f6d8c;background:#3c322e66}
+.criticality-verdict-lost span{color:#ffddae}
+.criticality-source-pointer{display:block;overflow-wrap:anywhere;white-space:normal;color:#bed6e0;
+  font-size:11px;line-height:1.6}
+.criticality-disclosure,.criticality-source-note,.criticality-empty{font-size:12px;line-height:1.75;
+  color:#d2e2e8;margin:15px 0 0}
+.criticality-disclosure{border-top:1px solid #628a8b6b;padding-top:13px}
+.criticality-test-heading:focus-visible{outline:3px solid #ffdfad;outline-offset:-3px}
+html[dir="rtl"] .criticality-panel{text-align:start}
+@media(max-width:660px){
+ .criticality-panel{margin-inline:13px;padding:19px 15px;border-radius:14px}
+ .criticality-metrics{gap:8px}
+ .criticality-metric{padding:11px 10px;align-items:start;flex-direction:column;gap:2px}
+ .criticality-metric strong{font-size:29px}
+ .criticality-metric span{font-size:12px}
+ .criticality-test-heading{padding:13px 11px;align-items:flex-start;flex-wrap:wrap}
+ .criticality-result{max-width:100%}
+ .criticality-test-body{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){.criticality-panel *, .criticality-panel *::before,
+ .criticality-panel *::after{transition:none!important;animation:none!important}}

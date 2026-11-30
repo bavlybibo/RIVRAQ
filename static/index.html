@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#06161c" />
+  <meta name="description" content="RIVRAQ — preserve, compare and verify captured evidence through revisions and disconnection." />
+  <title>RIVRAQ / Evidence Survives the Disconnect</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="identity" href="#overview" aria-label="RIVRAQ home">RIVRAQ<span class="identity-rule"></span><small>EVIDENCE CONTINUITY ENGINE</small></a>
+      <nav class="side-nav" aria-label="Sections">
+        <a class="selected" href="#overview"><span class="nav-glyph">⌗</span> Overview <span class="nav-index">01</span></a>
+        <a href="#passport"><span class="nav-glyph">◇</span> Evidence <span class="nav-index">02</span></a>
+        <a href="#revisions"><span class="nav-glyph">↗</span> Revisions <span class="nav-index">03</span></a>
+        <a href="#quality"><span class="nav-glyph">▥</span> Data quality <span class="nav-index">04</span></a>
+        <a href="#verify"><span class="nav-glyph">✓</span> Verify <span class="nav-index">05</span></a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> LOCAL ENGINE READY<br /><span class="sidebar-caption">No account. No AI credits.<br />Synthetic example is labelled.</span><div class="sidebar-line"></div><span>RESEARCH BUILD 0.1.0</span></div>
+    </aside>
+
+    <main class="main" id="overview">
+      <div class="topline"><span>INDEPENDENT RESEARCH <b>/</b> GENHACKS 2026</span><span class="topline-right">SOURCE → SNAPSHOT → PROOF</span></div>
+      <header class="intro">
+        <div><span class="eyebrow">EVIDENCE CONTINUITY / NOT EARTHQUAKE PREDICTION</span><h1>Evidence survives<br /><em>the disconnect.</em></h1><p>Capture an official record, inspect how it changes, and export a self-contained evidence package you can verify offline. Every trust boundary stays visible.</p></div>
+        <div class="top-metric"><span>PROTOCOL</span><strong>01<span class="metric-slash">/</span>03</strong><small>CAPTURE · COMPARE · VERIFY</small></div>
+      </header>
+
+      <section class="source-console" aria-label="Choose an evidence source">
+        <div class="source-intro"><span class="section-tag">01 / ACQUISITION</span><h2>Start with evidence.</h2><p>Explore the labelled two-version simulation, inspect a saved REAL USGS source record offline, fetch an event live, or import GeoJSON. Failed live access never silently falls back to a demo.</p></div>
+        <div class="source-actions">
+          <div class="action-row"><button id="load-demo" class="button primary" type="button">OPEN EXPLAINED DEMO <span>↗</span></button><span class="chip demo">SYNTHETIC</span></div>
+          <div class="action-row"><button id="load-curated" class="button outline" type="button">INSPECT REAL USGS CAPTURE <span>↗</span></button><span class="chip live">REAL · SAVED SOURCE</span></div>
+          <div class="action-row live-row"><label for="event-id">OFFICIAL USGS EVENT ID</label><input id="event-id" type="text" maxlength="48" placeholder="e.g. usxxxxxxxx" spellcheck="false" /><button id="fetch-usgs" class="button outline" type="button">FETCH OFFICIAL RECORD ↗</button></div>
+          <div class="action-row"><label class="import-button" for="import-geojson">IMPORT DOWNLOADED GEOJSON <span>↥</span><input type="file" id="import-geojson" accept=".json,.geojson,application/json" /></label><small>Manual imports are labelled <strong>user-provided</strong>; official origin is not certified.</small></div>
+        </div>
+        <div id="source-message" class="source-message" role="status" aria-live="polite">Loading the explicit synthetic research fixture…</div>
+      </section>
+
+      <section class="evidence-stage" aria-label="Evidence explorer">
+        <article class="map-panel">
+          <div class="panel-top"><div><span class="section-tag">02 / EVENT LOCUS</span><h2 id="event-place">Waiting for evidence</h2></div><span id="map-provenance" class="chip demo">SYNTHETIC</span></div>
+          <div class="coordinate-frame"><div class="grid-label northwest">GEOGRAPHIC COORDINATE SCHEMATIC</div><svg viewBox="0 0 750 330" id="event-plot" role="img" aria-label="Latitude/longitude coordinate comparison; schematic and not a calibrated basemap">
+              <defs><pattern id="geo-grid" width="62.5" height="55" patternUnits="userSpaceOnUse"><path d="M 62.5 0 L 0 0 0 55" fill="none" stroke="#2e6770" stroke-width="0.7" opacity=".5"/></pattern><radialGradient id="locus-glow"><stop offset="0" stop-color="#08ebed" stop-opacity=".3"/><stop offset="1" stop-color="#08ebed" stop-opacity="0"/></radialGradient></defs>
+              <rect width="750" height="330" fill="url(#geo-grid)"/>
+              <g opacity=".18" fill="none" stroke="#0aaebb" stroke-width="1"><path d="M40 290 C115 245 130 202 175 165 S280 129 320 89 S405 62 460 18"/><path d="M40 313 C115 268 145 225 190 183 S298 142 338 107 S420 80 485 36"/><path d="M430 318 C485 261 490 210 545 171 S630 124 692 54"/><path d="M461 323 C516 266 523 236 567 192 S650 144 727 81"/></g>
+              <line id="shift-line" x1="375" y1="165" x2="375" y2="165" stroke="#f6a45e" stroke-width="2" stroke-dasharray="6 5"/>
+              <circle id="old-locus" cx="375" cy="165" r="11" stroke="#f9b667" stroke-width="2" fill="none" />
+              <circle id="new-glow" cx="375" cy="165" r="55" fill="url(#locus-glow)" />
+              <circle id="new-ring" cx="375" cy="165" r="27" fill="none" stroke="#0be8e6" stroke-opacity=".45" stroke-width="1.4"/>
+              <circle id="new-locus" cx="375" cy="165" r="8" fill="#0bf0ec" stroke="#efffff" stroke-width="2" />
+            </svg><div class="grid-label southwest">● CURRENT COORDINATE &nbsp; ○ EARLIER COORDINATE</div><div class="grid-label southeast">NO TERRAIN / NO WAVEFORMS</div></div>
+          <div class="map-footer"><div><span>LATITUDE</span><strong id="latitude">—</strong></div><div><span>LONGITUDE</span><strong id="longitude">—</strong></div><div><span>SPHERICAL DISPLACEMENT</span><strong id="distance">—</strong></div></div>
+          <div class="under-map"><strong id="map-summary">A diagram, not a calibrated terrain map.</strong><span>Positions derive from numeric GeoJSON coordinates. Source horizontal uncertainties are shown separately and are not silently treated as precise locations.</span></div>
+        </article>
+
+        <aside class="evidence-aside" id="passport" aria-label="Source evidence passport">
+          <div class="passport"><div class="passport-header"><span class="section-tag">03 / EVIDENCE PASSPORT</span><h2>Know what is proven.</h2></div>
+            <div class="passport-line"><span>EVENT ID</span><strong id="passport-id">—</strong></div>
+            <div class="passport-line"><span>SOURCE TYPE</span><strong id="passport-origin">—</strong></div>
+            <div class="passport-line"><span>SOURCE LINK</span><a id="passport-source" href="#passport" target="_blank" rel="noopener noreferrer">—</a></div>
+            <div class="passport-line"><span>LOCAL CAPTURE CLOCK</span><strong id="passport-captured">—</strong></div>
+            <div class="passport-line"><span>RAW SHA-256</span><strong id="passport-hash" class="mono">—</strong></div>
+            <div class="passport-line"><span>LAST SOURCE UPDATE</span><strong id="passport-updated">—</strong></div>
+            <div class="passport-line"><span>SOURCE HORIZONTAL ERROR</span><strong id="passport-uncertainty">Unknown</strong></div>
+            <div class="passport-signature"><span class="status-check">✓</span><div><strong>Byte integrity is testable</strong><p>A capsule signature belongs to the local RIVRAQ key, NOT USGS. Source origin needs separate trust evidence.</p></div></div>
+          </div>
+          <div class="offline-brief"><span class="section-tag">OFFLINE FIRST</span><h3>One package.<br />Inspect it anywhere.</h3><p>Download source bytes, snapshot hashes, a signed manifest and a public verification key. A separately authenticated key is needed for real signer trust.</p><button id="download-capsule" class="button accent" type="button">EXPORT EVIDENCE CAPSULE <span>↘</span></button><button id="download-key" class="button outline" type="button">EXPORT SIGNER PUBLIC KEY ↘</button><small id="capsule-status">Local signer is created only when a capsule is issued.</small></div>
+        </aside>
+      </section>
+
+      <section id="revisions" class="revisions" aria-labelledby="revisions-title"><div class="section-head"><div><span class="section-tag">04 / REVISION INTELLIGENCE</span><h2 id="revisions-title">What changed — exactly?</h2><p>Compare observed, captured versions of the same event. No invented publisher history.</p></div><span id="revision-count" class="revision-badge">AWAITING SOURCE</span></div>
+        <div class="revision-grid"><div class="revision-card"><div class="revision-card-top"><strong id="earlier-label">EARLIER SNAPSHOT</strong><span id="earlier-time">—</span></div><div class="datum"><span>Magnitude</span><strong id="earlier-mag">—</strong></div><div class="datum"><span>Depth</span><strong id="earlier-depth">—</strong></div><div class="datum"><span>Coordinates</span><strong id="earlier-coords">—</strong></div><div class="datum"><span>Review status</span><strong id="earlier-status">—</strong></div></div>
+          <div class="revision-arrow" aria-hidden="true">→</div>
+          <div class="revision-card recent"><div class="revision-card-top"><strong>LATEST CAPTURED SNAPSHOT</strong><span id="latest-time">—</span></div><div class="datum"><span>Magnitude</span><strong id="latest-mag">—</strong></div><div class="datum"><span>Depth</span><strong id="latest-depth">—</strong></div><div class="datum"><span>Coordinates</span><strong id="latest-coords">—</strong></div><div class="datum"><span>Review status</span><strong id="latest-status">—</strong></div></div></div>
+        <div class="analysis-ribbon"><div><span>OBSERVED FIELDS CHANGED</span><strong id="changed-count">—</strong></div><div><span>MAGNITUDE DIFFERENCE</span><strong id="magnitude-delta">—</strong></div><div><span>APPROX. ENERGY RATIO</span><strong id="energy-ratio">WITHHELD</strong></div><div><span>DEPTH DIFFERENCE</span><strong id="depth-delta">—</strong></div></div>
+        <div id="scientific-flags" class="scientific-flags" role="status"></div>
+      </section>
+
+      <section id="quality" class="quality" aria-labelledby="quality-title"><div class="section-head"><div><span class="section-tag">05 / ARCHIVED DATA AUDIT</span><h2 id="quality-title">What the dataset can't tell you.</h2><p>Real USGS 4.5+ rolling-week feed saved 29 Nov 2026. A one-time sample, not a global inference.</p></div><span class="revision-badge" id="audit-total">LOADING SAMPLE</span></div>
+        <div class="audit-grid"><div class="audit-count"><span>UNIQUE EVENT IDS</span><strong id="audit-unique">—</strong><small>Actual archived feed, not synthetic</small></div><div class="audit-count warning"><span>HORIZONTAL ERROR MISSING</span><strong id="audit-horizontal">—</strong><small>Missing does not mean zero</small></div><div class="audit-count warning"><span>DEPTH ERROR MISSING</span><strong id="audit-depth">—</strong><small>No uncertainty inference permitted</small></div></div>
+        <div class="quality-methods"><div><h3>Magnitude method distribution</h3><p>Counts from the exact preserved source bytes — same magnitude number does not imply the same method.</p></div><div id="audit-methods" class="audit-methods"></div></div>
+        <p class="audit-caution" id="audit-warning">Reading the source-backed data quality report…</p><code id="audit-hash" class="audit-hash">—</code></section>
+      <section id="verify" class="verifier" aria-labelledby="verify-title"><div><span class="section-tag">06 / INDEPENDENT VERIFICATION</span><h2 id="verify-title">Disconnect. Verify. Don't guess.</h2><p>Choose a downloaded `.zip` capsule. The local verifier checks the Ed25519 signature, SHA-256 of each raw record and consistency of the scientific comparison. Internet is not required.</p><p class="verify-caveat">A mathematical signature can be valid without an independently trusted signer identity. The interface reports both separately.</p></div><div class="verify-action"><label class="verify-upload" for="capsule-file"><span>↥</span> SELECT EVIDENCE CAPSULE<input id="capsule-file" type="file" accept=".zip,application/zip" /></label><div id="verification-result" role="status" aria-live="polite">No capsule inspected yet.</div></div></section>
+      <footer><span>RIVRAQ · INDEPENDENT GENHACKS RESEARCH BUILD</span><span>NOT AN EARTHQUAKE WARNING SYSTEM · NOT AN OFFICIAL USGS SERVICE</span><a href="/api/docs" target="_blank" rel="noopener">API DOCUMENTATION ↗</a></footer>
+    </main>
+  </div>
+</body>
+</html>

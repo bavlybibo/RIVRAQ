@@ -1,0 +1,27 @@
+# Rights, source provenance and disclosure
+
+## Rights decision pending
+
+The RIVRAQ team's **original application code** does not yet have an explicitly selected open-source license. No MIT, Apache or GPL grant should be inferred from the presence of a public repository, a Devpost submission, or this document. **The project owner must choose its licensing terms before publication.** This avoids silently waiving their rights to commercial reuse by third parties.
+
+## Separately licensed / public domain material
+
+| Component | Provenance | Reuse terms / limitations |
+|---|---|---|
+| MapLibre GL JS | Bundled `static/vendor/maplibre/` | See bundled `LICENSE.txt`, retain copyright notice. |
+| Leaflet | Bundled `static/vendor/leaflet/` | See bundled `LICENSE.txt`, retain copyright notice. |
+| Natural Earth 1:50m land | `data/ne_50m_land_source.zip`; simplified GeoJSON derived mechanically | Public domain; upstream and SHA-256 recorded in `static/data/SOURCE.md`; 1:50m is **not** high-resolution terrain or earthquake shaking. |
+| USGS earthquake source responses | Five exact saved public source bodies in `data/` | FDSN/event/feed URL and SHA-256 recorded in `data/README.md`. Original HTTP headers not retained; local files **are not** publisher-signed. Attribute USGS and respective contributing networks. |
+| Remote basemap tiles | Optional MapLibre/Leaflet map provider links configured in UI | Provider retains its own terms and attribution; opening Explore may disclose IP and map viewport. Offline fallback remains available. |
+
+Official primary sources: [USGS FDSN](https://earthquake.usgs.gov/fdsnws/event/1/), [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/), [MapLibre license](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt), [Leaflet license](https://github.com/Leaflet/Leaflet/blob/main/LICENSE).
+
+## AI / template transparency for GenHacks
+
+The project is developed with **AI coding assistance (ChatGPT/Codex)** under the user's direction; generated ideas, code and visual concepts are reviewed against tests and sources. There is **no requirement to use Kiro, AWS, paid AI credits or a hosted model**. The RIVRAQ project is separate from prior team projects; its provenance should be stated truthfully, and no old project source code should be silently repurposed.
+
+The [GenHacks rules](https://genhacks-open.devpost.com/rules) allow APIs, libraries, templates and AI tools when disclosed, require work to start after November 1, 2026, and disallow copied work. Git in this workspace was initialized on November 29, 2026: it proves the local baseline was recorded **on that date**, not when every pre-existing source line was first authored. Preserve earlier release ZIPs and any original build logs for chronology.
+
+## Project meaning and safety
+
+RIVRAQ is a **scientific evidence-analysis prototype**, not an earthquake early warning service, earthquake prediction model, emergency instruction system, official USGS product or endorsement. A valid local Ed25519 signature proves the package and RIVRAQ claim re-derivation under a local signing key, not upstream authenticity or scientific truth. Maps and 3D Earth are geographic context, not probability, intensity, risk or uncertainty maps.

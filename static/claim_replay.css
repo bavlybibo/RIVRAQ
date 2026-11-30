@@ -1,0 +1,53 @@
+/* Claim Survival Replay: calm, task-first examination of source-reported values.
+   No animations or geophysical significance implied by status color. */
+.assertion-replay {
+  margin-block-start:clamp(26px,3vw,38px);
+  padding:clamp(19px,2.5vw,27px);
+  min-width:0;
+  border:1px solid #68869b;
+  border-radius:17px;
+  background:linear-gradient(138deg,#102d3d 0%,#102a3a 47%,#17283f 100%);
+  box-shadow:inset 0 1px #c3eee819,0 18px 38px #08142142;
+}
+.assertion-replay-head {display:flex;align-items:start;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.assertion-replay-head h5 {margin:7px 0 0;font-size:clamp(21px,2vw,28px);font-weight:710;
+  line-height:1.32;color:#f8fafc;letter-spacing:-.025em}
+.assertion-replay-kicker {display:block;color:#8ae3cb;font-weight:790;font-size:12px;letter-spacing:.065em}
+.assertion-replay-count {color:#d2e6e6;border:1px solid #709ca6;border-radius:999px;
+  padding:8px 11px;font-size:13px;line-height:1.4;background:#1d3d4e}
+.assertion-replay-hint {color:#d0e0e7;font-size:15px;line-height:1.7;max-width:72ch;margin:14px 0 18px}
+.assertion-replay-choices {display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 21px}
+.assertion-replay-choice {border:1px solid #789aaa;background:#152e40;color:#dbe9f1;
+  border-radius:999px;min-height:42px;padding:10px 17px;font:inherit;font-size:14px;font-weight:740;
+  cursor:pointer;transition:background .16s,border-color .16s}
+.assertion-replay-choice[aria-pressed="true"] {background:#ccf0e6;color:#103544;border-color:#f6fffa}
+.assertion-replay-choice:hover:not([aria-pressed="true"]) {background:#254557;border-color:#a4d2cf}
+.assertion-replay-choice:focus-visible {outline:3px solid #ffdfad;outline-offset:3px}
+.assertion-replay-path {list-style:none;counter-reset:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));
+  gap:11px;margin:0;padding:0}
+.assertion-replay-moment {display:flex;min-width:0;flex-direction:column;gap:12px;justify-content:space-between;
+  padding:19px 17px 17px;background:#192f43;border:1px solid #607e93;border-radius:12px}
+.assertion-replay-moment:first-child {border-color:#8199a4;background:#203448}
+.assertion-replay-moment-head {display:grid;gap:6px;font-size:13px;color:#dfede9;font-weight:780}
+.assertion-replay-moment-head time {font-size:12px;font-weight:500;color:#bdcfdb;overflow-wrap:anywhere}
+.assertion-replay-value {font-size:clamp(27px,3vw,37px);font-variant-numeric:tabular-nums;
+  letter-spacing:-.045em;line-height:1.25;color:#f9fbff;overflow-wrap:anywhere}
+.assertion-replay-state {align-self:start;max-width:100%;border-radius:8px;padding:8px 11px;
+  background:#34455b;color:#ebf0f5;font-size:12px;font-weight:740;line-height:1.5;overflow-wrap:anywhere}
+.assertion-replay-state.state-agrees_with_baseline {background:#17473f;color:#d5ffec}
+.assertion-replay-state.state-reported_value_differs {background:#57432c;color:#ffe0a2}
+.assertion-replay-state.state-incomparable_method,
+.assertion-replay-state.state-withdrawn_product {background:#533e56;color:#f1dcf1}
+.assertion-replay-method {font-size:13px;line-height:1.7;color:#d3e8e6;margin:17px 0 0}
+.assertion-replay-disclaimer {border-top:1px solid #54778a;padding-top:14px;margin:20px 0 0;
+  color:#ccdce4;font-size:13px;line-height:1.8;max-width:85ch}
+html[dir="rtl"] .assertion-replay-moment,html[dir="rtl"] .assertion-replay-head {text-align:start}
+@media(max-width:640px){
+  .assertion-replay {margin-inline:-5px;padding:18px 15px}
+  .assertion-replay-path {grid-template-columns:1fr}
+  .assertion-replay-moment {padding:15px}
+  .assertion-replay-moment-head {grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .assertion-replay-choices {gap:7px}
+  .assertion-replay-choice {flex:1 1 calc(50% - 7px)}
+}
+@media(prefers-reduced-motion:reduce){.assertion-replay-choice {transition:none}}

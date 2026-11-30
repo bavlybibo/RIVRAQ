@@ -1,0 +1,28 @@
+{
+  "schema": "rivraq-curator-frozen-claim-reference-v2",
+  "frozen_on": "2026-11-29",
+  "review_class": "developer-curated source-field reference; NOT external, blinded, or expert adjudication",
+  "unit": "selected product version inside one preserved source-response body",
+  "claim_order": ["raw_body_integrity", "same_product_revision", "tracked_property_revision", "origin_estimate_revision", "reconstructed_whole_event_history", "statistically_significant_relocation", "upstream_publisher_authentication", "linked_product_contents_analysed"],
+  "label_codes": {"S": "SUPPORTED", "I": "INSUFFICIENT_EVIDENCE", "N": "NOT_OBSERVED", "A": "NOT_APPLICABLE", "W": "WITHHELD"},
+  "annotation_method": "Reference selections and judgments frozen from manually inspecting raw properties/products JSON, source/type/code/updateTime, neighboring versions and the declared field set. The reference file is not emitted by the Claim Engine. The separate annotation validator walks original JSON Pointers and checks field comparisons without importing engine output.",
+  "limitations": "Purposive test set with correlated products from three events; 16 selections are NOT 16 independent sources, and no external inter-rater reliability or generalization accuracy has been measured.",
+  "cases": [
+    {"id":"ue3p-origin-first","event_id":"us6000ue3p","type":"origin","source":"us","code":"us6000ue3p","update_millis":1795872293040,"pointer":"/properties/products/origin/2","prior_pointer":null,"labels":"SIIIWWWW"},
+    {"id":"ue3p-origin-revised","event_id":"us6000ue3p","type":"origin","source":"us","code":"us6000ue3p","update_millis":1795886066040,"pointer":"/properties/products/origin/0","prior_pointer":"/properties/products/origin/2","labels":"SSSSWWWW"},
+    {"id":"ue3p-losspager-first","event_id":"us6000ue3p","type":"losspager","source":"us","code":"us6000ue3p","update_millis":1795872660025,"pointer":"/properties/products/losspager/3","prior_pointer":null,"labels":"SIIAWWWW"},
+    {"id":"ue3p-losspager-no-scalar-difference","event_id":"us6000ue3p","type":"losspager","source":"us","code":"us6000ue3p","update_millis":1795958452023,"pointer":"/properties/products/losspager/0","prior_pointer":"/properties/products/losspager/1","labels":"SSNAWWWW"},
+    {"id":"ue3p-alaska-shakemap","event_id":"us6000ue3p","type":"shakemap","source":"ak","code":"a2026xojvzn","update_millis":1795872845448,"pointer":"/properties/products/shakemap/1","prior_pointer":"/properties/products/shakemap/6","labels":"SSSAWWWW"},
+    {"id":"ue3p-other-origin","event_id":"us6000ue3p","type":"origin","source":"at","code":"attp7rh7","update_millis":1795871706000,"pointer":"/properties/products/origin/1","prior_pointer":null,"labels":"SIIIWWWW"},
+    {"id":"ue3p-moment-tensor","event_id":"us6000ue3p","type":"moment-tensor","source":"us","code":"us_6000ue3p_mww","update_millis":1795886066040,"pointer":"/properties/products/moment-tensor/0","prior_pointer":"/properties/products/moment-tensor/3","labels":"SSSAWWWW"},
+    {"id":"ue3p-phase-data","event_id":"us6000ue3p","type":"phase-data","source":"us","code":"us6000ue3p","update_millis":1795886066040,"pointer":"/properties/products/phase-data/0","prior_pointer":"/properties/products/phase-data/1","labels":"SSSAWWWW"},
+    {"id":"ucvm-origin-first","event_id":"us6000ucvm","type":"origin","source":"us","code":"us6000ucvm","update_millis":1795402656040,"pointer":"/properties/products/origin/3","prior_pointer":null,"labels":"SIIIWWWW"},
+    {"id":"ucvm-origin-revised","event_id":"us6000ucvm","type":"origin","source":"us","code":"us6000ucvm","update_millis":1795407100040,"pointer":"/properties/products/origin/0","prior_pointer":"/properties/products/origin/3","labels":"SSSSWWWW"},
+    {"id":"ucvm-losspager-no-scalar-difference","event_id":"us6000ucvm","type":"losspager","source":"us","code":"us6000ucvm","update_millis":1795488611314,"pointer":"/properties/products/losspager/0","prior_pointer":"/properties/products/losspager/1","labels":"SSNAWWWW"},
+    {"id":"ucvm-shakemap","event_id":"us6000ucvm","type":"shakemap","source":"us","code":"us6000ucvm","update_millis":1795488333177,"pointer":"/properties/products/shakemap/0","prior_pointer":"/properties/products/shakemap/1","labels":"SSSAWWWW"},
+    {"id":"ud6h-origin-single","event_id":"us6000ud6h","type":"origin","source":"us","code":"us6000ud6h","update_millis":1795519412040,"pointer":"/properties/products/origin/0","prior_pointer":null,"labels":"SIIIWWWW"},
+    {"id":"ud6h-internal-moment-tensor","event_id":"us6000ud6h","type":"internal-moment-tensor","source":"us","code":"us_6000ud6h_mww","update_millis":1795518950040,"pointer":"/properties/products/internal-moment-tensor/0","prior_pointer":"/properties/products/internal-moment-tensor/1","labels":"SSSAWWWW"},
+    {"id":"ud6h-shakemap","event_id":"us6000ud6h","type":"shakemap","source":"us","code":"us6000ud6h","update_millis":1795605019863,"pointer":"/properties/products/shakemap/0","prior_pointer":"/properties/products/shakemap/1","labels":"SSSAWWWW"},
+    {"id":"ud6h-losspager-no-scalar-difference","event_id":"us6000ud6h","type":"losspager","source":"us","code":"us6000ud6h","update_millis":1795605263434,"pointer":"/properties/products/losspager/0","prior_pointer":"/properties/products/losspager/1","labels":"SSNAWWWW"}
+  ]
+}
