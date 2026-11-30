@@ -45,7 +45,7 @@ def _smoke_local_launcher(module: str, root: Path, env: dict,
     args = [sys.executable, "-m", module]
     if module == "rivraq.launcher":
         args.append("--no-browser")
-    process = subprocess.Popen(args, cwd=root, env={**env, "BROWSER": "true"},
+    process = subprocess.Popen(args, cwd=root, env={**env, "BROWSER": "true", "RIVRAQ_NO_BROWSER": "1"},
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                text=True, bufsize=1)
     lines: queue.Queue[str] = queue.Queue()
@@ -143,8 +143,15 @@ def main() -> int:
                 local_modules, target_is_directory=True)
         else:
             _run([npm, "ci", "--offline", "--ignore-scripts"], location / "rivraq", external)
-        js_tests = _run([npm, "test"], location / "rivraq", external)
-        node_count = len(re.findall(r"^✔ tests/", js_tests, flags=re.MULTILINE))
+        # TAP avoids locale-dependent decoding of the Unicode spec reporter on
+        # Windows redirected pipes. Assert Node's explicit executed-test count.
+        node = shutil.which("node")
+        if not node:
+            raise RuntimeError("Node is absent after npm installation")
+        js_tests = _run([node, "--test", "--test-reporter=tap", "tests/*.cjs"],
+                        location / "rivraq", external)
+        count_match = re.search(r"^# tests (\d+)\s*$", js_tests, flags=re.MULTILINE)
+        node_count = int(count_match.group(1)) if count_match else 0
         if node_count < 9:
             raise RuntimeError("Fewer than nine isolated frontend DOM suites executed")
 

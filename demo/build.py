@@ -20,16 +20,20 @@ from rivraq.evidence_corpus import CAPTURE_CLOCKS, EVENTS, _pinned_bytes
 
 OUTPUT = Path(__file__).resolve().parent
 PRIORITY = ("origin", "shakemap", "losspager", "internal-moment-tensor", "moment-tensor")
+# Preserve the historical demo's explicitly labelled model on every machine.
+# The live workbench still chooses WGS84 whenever GeographicLib is installed.
+COORDINATE_MODEL = "spherical"
 
 
-def build() -> dict:
-    destination = OUTPUT / "data"
+def build(output: Path = OUTPUT) -> dict:
+    destination = output / "data"
     destination.mkdir(parents=True, exist_ok=True)
     cases = []
     for event_id in EVENTS:
         raw = _pinned_bytes(event_id)
         url = official_query(event_id)
-        report = parse_comcat_archive(raw, url, CAPTURE_CLOCKS[event_id], "official-curated")
+        report = parse_comcat_archive(raw, url, CAPTURE_CLOCKS[event_id], "official-curated",
+                                      coordinate_model=COORDINATE_MODEL)
         chains = [chain for chain in report["chains"] if chain["genuine_product_version_chain"]]
         selection = []
         for category in PRIORITY:
@@ -76,7 +80,7 @@ def build() -> dict:
             "raw_download": "data/" + raw_file.name,
             "examples": examples,
         })
-    output = {
+    payload = {
         "schema": "rivraq-static-judge-demo-v2",
         "as_of": "2026-11-29",
         "data_status": "PINNED ARCHIVED REAL USGS RESPONSES — NOT LIVE, NOT PUBLISHER SIGNED",
@@ -84,9 +88,9 @@ def build() -> dict:
         "cases": cases,
         "scope": "Product versions in 3 saved event responses; not past full-event captures or a globally representative dataset",
     }
-    serialized = (json.dumps(output, ensure_ascii=False, sort_keys=True,
+    serialized = (json.dumps(payload, ensure_ascii=False, sort_keys=True,
                              separators=(",", ":")) + "\n").encode("utf-8")
-    (OUTPUT / "data.json").write_bytes(serialized)
+    (output / "data.json").write_bytes(serialized)
     return {"cases": len(cases), "chosen_product_lineages": sum(len(c["examples"]) for c in cases),
             "static_data_sha256": hashlib.sha256(serialized).hexdigest(),
             "raw_source_responses": len(cases), "data_bytes": len(serialized)}

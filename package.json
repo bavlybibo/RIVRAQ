@@ -1,7 +1,7 @@
 {
   "name": "rivraq-ui-tests",
   "private": true,
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Isolated DOM contract tests for the RIVRAQ offline-first workbench",
   "scripts": {
     "test": "node --test tests/*.cjs"
@@ -10,6 +10,6 @@
     "jsdom": "27.2.0"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   }
 }

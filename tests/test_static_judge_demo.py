@@ -10,21 +10,27 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
+import tempfile
+from unittest.mock import patch
 
 from rivraq.claim_passport import make_passport
 from rivraq.claim_survival import replay_origin_assertions
 from rivraq.comcat_revisions import official_query, parse_comcat_archive
-from rivraq.demo.build import OUTPUT, build
+from rivraq.demo.build import COORDINATE_MODEL, OUTPUT, build
 from rivraq.evidence_criticality import inspect_critical_evidence
 from rivraq.evidence_corpus import CAPTURE_CLOCKS, EVENTS, FROZEN_SHA256, _pinned_bytes
 
 
 class StaticJudgeDemoTests(unittest.TestCase):
     def test_reproducible_data_bytes_and_exact_original_responses(self):
-        first = build()
         prior_bytes = (OUTPUT / "data.json").read_bytes()
-        second = build()
-        self.assertEqual(first, second)
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            first = build(target)
+            self.assertEqual(prior_bytes, (target / "data.json").read_bytes())
+            with patch("rivraq.science.Geodesic", None):
+                second = build(target)
+            self.assertEqual(first, second)
         self.assertEqual(prior_bytes, (OUTPUT / "data.json").read_bytes())
         self.assertEqual(hashlib.sha256(prior_bytes).hexdigest(), first["static_data_sha256"])
         data = json.loads(prior_bytes)
@@ -47,7 +53,8 @@ class StaticJudgeDemoTests(unittest.TestCase):
             event_id = case["event_id"]
             raw = _pinned_bytes(event_id)
             report = parse_comcat_archive(raw, official_query(event_id),
-                                          CAPTURE_CLOCKS[event_id], "official-curated")
+                                          CAPTURE_CLOCKS[event_id], "official-curated",
+                                          coordinate_model=COORDINATE_MODEL)
             self.assertEqual(case["versions_in_source_body"], report["distinct_product_versions"])
             self.assertEqual(case["historical_chains"], report["genuine_version_chains"])
             for selected in case["examples"]:

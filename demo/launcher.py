@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.server
+import os
 from pathlib import Path
 import sys
 import webbrowser
@@ -33,7 +34,8 @@ def main() -> int:
         address = f"http://{host}:{port}/"
         print(f"RIVRAQ_STATIC_DEMO_URL={address}", flush=True)
         print("Archived, read-only research. Press Ctrl+C to stop.", flush=True)
-        webbrowser.open(address)
+        if os.environ.get("RIVRAQ_NO_BROWSER") != "1":
+            webbrowser.open(address)
         try:
             server.serve_forever(poll_interval=0.25)
         except KeyboardInterrupt:

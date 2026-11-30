@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import queue
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,7 +27,7 @@ from urllib.request import urlopen
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parent
 BLOCKED_CODE = 2
-VISUAL_NAMES = {"chromium_route_layout", "chromium_map_lifecycle"}
+VISUAL_NAMES = {"chromium_route_layout", "chromium_map_lifecycle", "chromium_interactions"}
 
 
 def status_for_returncode(name: str, returncode: int) -> str:
@@ -154,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         checks = [
             ("python_science_security", [sys.executable, "-m", "unittest", "discover",
                                           "-s", "rivraq/tests", "-q"], ROOT, 240),
-            ("node_dom", ["npm", "test"], PROJECT, 180),
+            ("node_dom", [shutil.which("npm") or "npm", "test"], PROJECT, 180),
             ("real_http_smoke", [sys.executable, "-m", "rivraq.tests.smoke_browser"], ROOT, 90),
         ]
         for name, command, cwd, timeout in checks:
@@ -175,10 +176,13 @@ def main(argv: list[str] | None = None) -> int:
                     for name, module, limit in (
                         ("chromium_route_layout", "rivraq.tests.visual_responsive_qa", 480),
                         ("chromium_map_lifecycle", "rivraq.tests.map_network_qa", 100),
+                        ("chromium_interactions", "rivraq.tests.interaction_qa", 180),
                     ):
+                        stage_env = ({**visual_env, "RIVRAQ_QA_DIR": str(folder / "interaction_screenshots")}
+                                     if name == "chromium_interactions" else visual_env)
                         report["steps"].append(_execute(
                             name, [sys.executable, "-m", module, base],
-                            cwd=ROOT, folder=folder, env=visual_env, timeout=limit))
+                            cwd=ROOT, folder=folder, env=stage_env, timeout=limit))
                 finally:
                     _stop_server(server)
         else:

@@ -1,0 +1,7 @@
+# Release bytes must survive checkouts regardless of global core.autocrlf.
+* -text
+# Scientific artifacts are explicitly covered for clarity.
+/data/** -text
+/demo/data/** -text
+/demo/data.json -text
+/static/data/** -text

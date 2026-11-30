@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title RIVRAQ - Scientific Evidence Continuum v0.19
+title RIVRAQ - Scientific Evidence Workbench v0.28
 cd /d "%~dp0"
 echo.
 echo   RIVRAQ / EVIDENCE SURVIVES THE DISCONNECT
@@ -20,7 +20,7 @@ if not errorlevel 1 (
 if errorlevel 1 goto failed
 :check_deps
 echo [2/3] Checking dependencies...
-".rivraq-venv\Scripts\python.exe" -c "import fastapi, uvicorn, cryptography, geographiclib" >nul 2>nul
+".rivraq-venv\Scripts\python.exe" -m rivraq.tools.check_runtime >nul 2>nul
 if not errorlevel 1 goto launch
 ".rivraq-venv\Scripts\python.exe" -m pip install -r "rivraq\requirements.txt"
 if errorlevel 1 goto failed

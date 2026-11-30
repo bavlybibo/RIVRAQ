@@ -16,11 +16,11 @@ from rivraq.evidence_corpus import EVENTS, FROZEN_SHA256, _pinned_bytes
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parent
-RELEASE_NAME = "RIVRAQ_GenHacks_v0.27.0_CODEX_QA_HANDOFF_ONE_CLICK.zip"
+RELEASE_NAME = "RIVRAQ_GenHacks_v0.28.0_AUDITED_BROWSER_GATE_ONE_CLICK.zip"
 ROOT_FILES = (
     "START_RIVRAQ.bat", "START_RIVRAQ.sh", "START_JUDGE_DEMO.bat",
     "START_JUDGE_DEMO.sh", "OPEN_IN_CODEX.bat", "OPEN_IN_CODEX.sh",
-    "START_HERE_RIVRAQ_v0.27.md",
+    "START_HERE_RIVRAQ_v0.28.md",
 )
 SKIP_DIRS = {
     ".git", ".rivraq-private", ".rivraq-venv", ".pytest_cache",
@@ -58,13 +58,13 @@ def _entries() -> list[tuple[str, bytes]]:
 
 
 def build(output: Path | None = None) -> dict:
-    for event_id in EVENTS:
+    for event_id in FROZEN_SHA256:
         if hashlib.sha256(_pinned_bytes(event_id)).hexdigest() != FROZEN_SHA256[event_id]:
             raise ValueError("Pinned research response differs from audit ledger")
     entries = _entries()
     manifest = {
         "schema": "rivraq-release-inventory-v1",
-        "version": "0.27.0",
+        "version": "0.28.0",
         "build_date": "2026-11-30",
         "note": "Local archive reproducibility only; not proof of developer identity or USGS authorship.",
         "files": [{"path": name, "bytes": len(blob),

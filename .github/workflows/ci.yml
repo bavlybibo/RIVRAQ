@@ -11,42 +11,53 @@ jobs:
   science-and-experience:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rivraq
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: rivraq
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: pip
       - name: Install pinned Python runtime dependencies
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt -r requirements-qa.txt
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: rivraq/package-lock.json
       - name: Install lockfile-exact frontend test dependency
         run: npm ci --ignore-scripts
       - name: Verify scientific contract and archive tests
         env:
-          PYTHONPATH: ${{ github.workspace }}/..
+          PYTHONPATH: ${{ github.workspace }}
         run: python -m unittest discover -s tests -q
       - name: Verify browser DOM regression suites
         run: npm test
       - name: Verify generated static demonstration bytes are reproducible
         env:
-          PYTHONPATH: ${{ github.workspace }}/..
+          PYTHONPATH: ${{ github.workspace }}
         run: |
           python -m rivraq.demo.build
           git diff --exit-code -- demo/data.json demo/data
       - name: Verify clean ZIP unpack, checksums and relocated tests
         env:
-          PYTHONPATH: ${{ github.workspace }}/..
+          PYTHONPATH: ${{ github.workspace }}
         run: python -m rivraq.tools.fresh_environment_qa
 
   browser-layout:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: rivraq
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: rivraq
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -56,7 +67,7 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Test 8 full-app routes and responsive read-only preview
         env:
-          PYTHONPATH: ${{ github.workspace }}/..
+          PYTHONPATH: ${{ github.workspace }}
           RIVRAQ_QA_DIR: ${{ github.workspace }}/browser-qa
         run: python -m rivraq.tools.ci_browser_gate
       - uses: actions/upload-artifact@v4

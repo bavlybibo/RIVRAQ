@@ -37,6 +37,11 @@ def main() -> int:
         requests=[]
         page.on("request",lambda request: requests.append(request.url) if request.url.startswith("https://") else None)
         page.route("https://**/*",lambda route:route.abort())
+        # Explicitly SYNTHETIC empty style: tests actual rendered layer
+        # visibility without pretending to have fetched geographic tiles.
+        page.route("https://tiles.openfreemap.org/styles/fiord", lambda route: route.fulfill(
+            status=200, content_type="application/json",
+            body='{"version":8,"sources":{},"layers":[{"id":"synthetic-qa-background","type":"background","paint":{"background-color":"#192e43"}}]}'))
         try:
             history_page.goto(sys.argv[1]+"/history",wait_until="domcontentloaded")
             history_page.wait_for_function("window.RivraqPages && window.RivraqPages.getCurrent()==='history'")
@@ -54,6 +59,9 @@ def main() -> int:
             expected=("tiles.openfreemap.org", "tiles.versatiles.org", "tile.openstreetmap.org")
             if not any(any(host in url for host in expected) for url in requests):
                 raise AssertionError(f"Explore did not request a real map provider: {requests[:3]}")
+            page.wait_for_function("window.RivraqAtlas.getStage()==='online'", timeout=10000)
+            if page.locator('#geo-svg').evaluate("el=>getComputedStyle(el).display") != 'none':
+                raise AssertionError("Offline SVG is still rendered over the online projection")
             page.locator('a[data-page-link="overview"]:visible').first.click()
             if page.evaluate("window.RivraqAtlas.getStage()") != "offline":
                 raise AssertionError("Leaving Explore did not suspend the online map")
@@ -61,10 +69,12 @@ def main() -> int:
             page.locator("#view-offline").click()
             if page.evaluate("window.RivraqAtlas.getStage()") != "offline":
                 raise AssertionError("Offline selection did not clear online map state")
+            if not page.locator('#geo-svg').is_visible():
+                raise AssertionError("Offline SVG did not return after disconnecting")
             page.locator('a[data-page-link="overview"]:visible').first.click()
             if page.locator("#hero-planet-scene").evaluate("node=>node.getBoundingClientRect().width") < 180:
                 raise AssertionError("Returning home did not restore the globe frame")
-            print("PASS · History skips heavy geography; Overview makes no external tiles; Explore starts real provider; map suspension, offline and globe return work")
+            print("PASS · History skips heavy geography; Overview has no external tiles; online/offline projection visibility, suspension and globe return work. Online readiness uses an explicitly SYNTHETIC background style, not geographic provider availability.")
         except Exception as error:
             print("FAIL ·",error)
             return 1

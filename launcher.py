@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from contextlib import closing
 import socket
 import threading
@@ -46,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
         url = f"http://127.0.0.1:{listener.getsockname()[1]}"
         print(f"RIVRAQ_READY_URL={url}", flush=True)
         print("RIVRAQ is local-only. Keep this window open; Ctrl+C stops it.", flush=True)
-        if not args.no_browser:
+        if not args.no_browser and os.environ.get("RIVRAQ_NO_BROWSER") != "1":
             threading.Thread(target=open_after_health, args=(url,), daemon=True).start()
         uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", log_level="warning")).run(sockets=[listener])
     return 0

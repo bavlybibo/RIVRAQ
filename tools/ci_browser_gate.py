@@ -15,12 +15,14 @@ import tempfile
 from threading import Thread
 import time
 from urllib.request import urlopen
+from unittest.mock import patch
 
 import uvicorn
 
 from rivraq.app import app
 from rivraq.demo.launcher import DEMO_DIR
 from rivraq.tests.visual_responsive_qa import main as routed_qa
+from rivraq.tests.interaction_qa import main as interaction_qa
 
 
 def _port() -> int:
@@ -47,7 +49,8 @@ def main() -> int:
     except ImportError as exc:
         raise RuntimeError("Real browser QA requires requirements-qa.txt") from exc
 
-    with tempfile.TemporaryDirectory(prefix="rivraq-real-browser-gate-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="rivraq-real-browser-gate-") as tmp, \
+            patch.dict(os.environ, {"RIVRAQ_DATA_DIR": tmp}):
         out = Path(os.getenv("RIVRAQ_QA_DIR") or tmp)
         out.mkdir(parents=True, exist_ok=True)
         full_port = _port()
@@ -79,6 +82,8 @@ def main() -> int:
                         failures = int(routed_qa())
                     finally:
                         sys.argv = old
+                    os.environ["RIVRAQ_QA_DIR"] = str(out / "interactions")
+                    failures += int(interaction_qa([f"http://127.0.0.1:{full_port}"]))
                     with sync_playwright() as playwright:
                         browser = playwright.chromium.launch(headless=True,
                             args=["--no-sandbox", "--disable-dev-shm-usage"])
@@ -92,6 +97,7 @@ def main() -> int:
                                     assert page.locator("#event-select option").count() == 3
                                     page.locator("#event-select").select_option("1")
                                     assert page.locator("#source-hash").inner_text() != "—"
+                                    page.screenshot(path=str(out / f"judge-{width}-en.png"))
                                     page.locator("#language").click()
                                     assert page.locator("html").get_attribute("dir") == "rtl"
                                     page.locator("#claim-select").select_option("upstream_publisher_authentication")
@@ -99,7 +105,7 @@ def main() -> int:
                                     doc = page.evaluate("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})")
                                     if doc["scroll"] > width + 2:
                                         raise AssertionError(f"Judge preview {width}px overflow: {doc}")
-                                    page.screenshot(path=str(out / f"judge-{width}.png"))
+                                    page.screenshot(path=str(out / f"judge-{width}-ar.png"))
                                 except Exception as exc:
                                     failures += 1
                                     print(f"FAIL judge {width}px: {str(exc)[:220]}")

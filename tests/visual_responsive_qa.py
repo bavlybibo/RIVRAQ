@@ -34,8 +34,7 @@ def main() -> int:
         print("BROWSER QA UNAVAILABLE: Playwright is not installed; no viewport tests executed.")
         return 2
     base = sys.argv[1]
-    cases = {(route,width,lang) for route in ROUTES for width in (390,1440) for lang in ("en","ar")}
-    cases |= {(route,width,lang) for route in ("/","/explore") for width in WIDTHS for lang in ("en","ar")}
+    cases = {(route,width,lang) for route in ROUTES for width in WIDTHS for lang in ("en","ar")}
     selected_route=os.getenv("RIVRAQ_QA_ROUTE")
     if selected_route: cases={case for case in cases if case[0]==selected_route}
     selected_width=os.getenv("RIVRAQ_QA_WIDTH")
@@ -109,6 +108,19 @@ def main() -> int:
                     problems.append(f"{route} {width}px/{lang}: invalid coordinates")
                 if route=="/" and details["planet"]<180:
                     problems.append(f"{route} {width}px/{lang}: 3D planet frame too small")
+                if route == "/":
+                    overlaps = page.evaluate("""() => {
+                        return ['.hero-planet-caption','.hero-brief'].flatMap(obstacle=>{
+                        const caption=document.querySelector(obstacle).getBoundingClientRect();
+                        return ['.hero-actions','.hero-copy p'].filter(selector=>{
+                            const r=document.querySelector(selector).getBoundingClientRect();
+                            return Math.min(r.right,caption.right)-Math.max(r.left,caption.left)>3 &&
+                                Math.min(r.bottom,caption.bottom)-Math.max(r.top,caption.top)>3;
+                        }).map(selector=>`${obstacle} / ${selector}`);
+                        });
+                    }""")
+                    if overlaps:
+                        problems.append(f"{route} {width}px/{lang}: hero content overlaps {overlaps}")
                 filename=f"rivraq_{route.strip('/') or 'overview'}_{width}_{lang}"
                 page.screenshot(path=str(out / (filename+".png")),full_page=width in (390,1440))
                 (out / (filename+".json")).write_text(json.dumps(details,indent=2),encoding="utf-8")

@@ -1,3 +1,5 @@
 # Optional real-Chromium layout gate. Never required by end users or the
 # one-click offline judge preview. Pin with matching browser binary in CI.
 playwright==1.64.1
+# FastAPI's Python TestClient is not a runtime dependency of the app.
+httpx==0.28.1
