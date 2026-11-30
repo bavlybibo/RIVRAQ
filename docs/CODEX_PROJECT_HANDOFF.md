@@ -1,5 +1,12 @@
 # RIVRAQ — Codex project handoff and engineering specification
 
+**v0.28 update:** real Windows Chromium gates and corrective work are recorded
+in `ENGINEERING_SCIENTIFIC_AUDIT_V0.28.md`. Future scoring uses the amended
+`RIVRAQ-P2-DEC2026-V2` December event protocol; the original v0.17 proposal and
+November result files remain historical. Physical devices, genuine external
+reviews and hosted CI remain separate gates. Earlier test counts below are
+dated checkpoints, not the current release result.
+
 **Baseline:** v0.26 scientific core, 30 November 2026. **Scope of this file:**
 portable team context, architectural map, product requirements and acceptance
 criteria. This is not certification, peer review or an external scientific

@@ -7,6 +7,13 @@ for the default gate.
 
 ## Commands
 
+Install `requirements.txt` and `requirements-qa.txt` in the selected Python
+environment, then `npm ci --ignore-scripts` inside `rivraq/`. QA requirements
+include the TestClient dependency; runtime constraints record the tested
+Windows/Python resolution. Use `python -m playwright install chromium` if the
+matching executable is absent. A Windows Store Python alias is not proof an
+interpreter can execute; select the actual installed environment.
+
 ```bash
 # From the directory containing rivraq/:
 python -m rivraq.tools.codex_qa
@@ -39,6 +46,7 @@ public app. The command exits `0` only when all **required** steps pass,
 | Local HTTP integration | `tests.smoke_browser` | Actual app process, eight deep URLs, core data and signed replay | Online hosting or visual layout |
 | Real routed browser | `tests.visual_responsive_qa` | Screenshots/geometry across English/Arabic routes, relevant mobile/desktop widths, focus and basic evidence fixtures | Android/iOS physical device behavior or human usability |
 | Map request lifecycle | `tests.map_network_qa` | Map only requests online imagery on Explore; leave/suspend/offline transitions work | Third-party tile reachability, public provider SLA, map factual completeness |
+| Interactive Chromium | `tests.interaction_qa` | Four EN/AR mobile/desktop keyboard/export/verify/import/error/reduced-motion journeys and two no-WebGL fallback cases | Genuine USGS acquisition, physical-device or screen-reader certification |
 | Source archive replay | `tools.phase2_source_quality` (separate archive) | Fixed-source archive receipts, manifests, field/version counts verified | Upstream USGS signed authorship or claim accuracy |
 | Relocated release ZIP | `tools.fresh_environment_qa` | ZIP manifest, extracted app/demo and subprocess smoke pass | Genuine fresh online dependency installation unless explicitly exercised |
 
@@ -47,11 +55,25 @@ When Chromium is absent, the QA driver records visual and map stages as
 successful release. The bare baseline command may exit `0` with optional
 visual tests `NOT_RUN`; inspect `REPORT.json` before any readiness claim.
 
+The interaction stage writes `interaction_screenshots/` and `INTERACTIONS.json`
+beside the route artifacts. Uploads and failed-network responses there are
+explicitly synthetic. The map lifecycle stage uses a clearly synthetic empty
+vector style to test actual rendered online/offline exclusivity; it does not
+claim geographic provider availability. An optional, separate invocation
+`python -m rivraq.tests.interaction_qa <loopback-URL> --online-map` permits one
+normal viewport against the disclosed providers and records its HTTP results.
+Run it only on a test instance with isolated `RIVRAQ_DATA_DIR`.
+
+`tools.ci_browser_gate` also captures six widths of the read-only judge preview
+in both languages. Executing that script locally does not count as a hosted
+GitHub Actions run. `RIVRAQ_NO_BROWSER=1` suppresses launcher auto-opening for
+subprocess smoke tests; it never replaces Chromium in a browser gate.
+
 ## Browser and accessibility checklist
 
-- Viewports: 320, 360, 390, 430, 768, 1024, 1440, 1920 CSS px on Overview
-  and Explore; 390 and 1440 CSS px on Compare, History, Passport, Lab, Verify,
-  Research; **both languages** throughout.
+- Viewports: 320, 360, 390, 430, 768, 1024, 1440, 1920 CSS px on all eight
+  routes in both languages: 128 cases. Full-page captures at 390/1440; the
+  remaining widths capture the 900 px viewport.
 - Read every screenshot, not only the aggregate count: headline/title
   wrapping, card density, actionable labels, footer/sticky navigation, map
   controls and attribution, planet/globe frame, long source hashes and IDs.

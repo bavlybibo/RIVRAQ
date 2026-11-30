@@ -13,6 +13,18 @@ Sources: [official rules](https://genhacks-open.devpost.com/rules), [overview/re
 
 ## Current gate and action checklist
 
+**v0.28 local audit:** real Windows Chromium route, interaction and projection
+visibility regressions now execute; source/integrity/API/scientific corrections
+and exact results are in `ENGINEERING_SCIENTIFIC_AUDIT_V0.28.md`. The current
+future study is **V2**, December 5–10 inclusive UTC, with its frame admitted
+only after December 11 00:00 UTC. The v0.17 November-frame proposal remains
+historical. No new holdout captures or actual external reviewer labels were
+collected. Hosted CI, physical phones and submission remain open.
+
+- [x] Local real Chromium responsive/RTL screenshots and key evidence journeys executed and inspected; this does not close physical-device or hosted-CI gates.
+- [x] Fixed prospective evaluation admission prevents November/custom windows, seeds or sample targets from masquerading as the amended December study.
+- [x] Current public submission requirements rechecked on November 30; code link and <=3-minute embedded video required. A hosted demo URL is useful, but is not stated as mandatory by the retrieved requirements.
+
 **v0.27 Codex reproducibility gate (Nov 30):** `AGENTS.md`, two repository
 skills, an architecture/product handoff and an explicit browser-visual QA
 matrix are packaged for independent Codex review. The new QA driver records

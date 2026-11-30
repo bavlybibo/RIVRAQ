@@ -23,6 +23,9 @@ validation outrank new features, polish and hackathon presentation.**
   uncollected **Dec 5–10 prospective holdout**. Do not train or tune against
   held-out labels; count event clusters, not nested versions, as independent
   events. The holdout cannot be complete before its UTC window closes.
+- Future evaluation uses `RIVRAQ-P2-DEC2026-V2`: December 5 inclusive through
+  December 11 exclusive UTC, fixed v2 seed and target 24. The v0.17 November
+  proposal is historical. See `docs/PROSPECTIVE_PROTOCOL_V2_V0.28.md`.
 
 ## Code map
 

@@ -1,6 +1,6 @@
 # RIVRAQ — Evidence Survives the Disconnect
 
-**GenHacks 2026 / independently developed Open-track research prototype / v0.27.0**
+**GenHacks 2026 / independently developed Open-track research prototype / v0.28.0**
 
 RIVRAQ is an offline-first evidence continuity workbench for public scientific records. It preserves exact captured USGS earthquake-event source bytes, compares *observed* versions with scientifically qualified maths, and exports an Ed25519-signed ZIP capsule whose contents can be verified without a network connection. The prototype intentionally distinguishes three different questions:
 
@@ -9,6 +9,32 @@ RIVRAQ is an offline-first evidence continuity workbench for public scientific r
 3. **Official source authenticity and scientific truth:** Did the USGS sign or vouch for this exported package? **No. Not established by RIVRAQ.**
 
 Not affiliated with USGS. Not a real-time warning, earthquake prediction or hazard/risk tool. A current event response is *not* a complete historical revision archive.
+
+## v0.28 — Scientific admission, source safety and real-browser audit (Nov 30)
+
+Real Windows Chromium now exercises all eight routes in English and Arabic:
+the 128-case responsive matrix, keyboard/focus, reduced motion, exact-byte
+export/verification, labelled synthetic unavailable/import cases and real
+no-WebGL globe fallback. Screenshots exposed an online/offline map projection
+overlay and a mobile caption/action collision; both have narrow regression
+checks. Local browser QA is separate from physical-device or expert review.
+
+The audit also closes wrong-event capture, extraction-time provenance drift,
+incompatible magnitude display, malformed signed-metadata failures and an
+invalid-value truncation path. Frozen source bytes, historic result files and
+the static demo's labelled spherical calculations remain unchanged. The live
+workbench continues to use WGS84 when installed.
+
+Future scoring now requires **RIVRAQ-P2-DEC2026-V2**: December 5–10 inclusive
+UTC events, fixed seed and an up-to-24 target. Admission starts only after
+December 11 at 00:00 UTC. The v0.17 November-frame proposal remains a historical
+artifact. **No new prospective captures or real independent reviews exist.**
+
+See the [engineering/scientific audit, defects and evidence](docs/ENGINEERING_SCIENTIFIC_AUDIT_V0.28.md)
+and [prospective protocol amendment](docs/PROSPECTIVE_PROTOCOL_V2_V0.28.md).
+Current release: **RIVRAQ_GenHacks_v0.28.0_AUDITED_BROWSER_GATE_ONE_CLICK.zip**.
+Its launchers verify the tested runtime pins before reusing an environment.
+No publication, external deployment or competition submission was performed.
 
 ## v0.27 — Codex Handoff, Repo Skills & Fail-closed Visual QA (Nov 30)
 
@@ -23,7 +49,7 @@ index is `docs/CODEX_SKILLS.md`.
 
 **One-command machine QA:** from the *parent directory* run
 `python -m rivraq.tools.codex_qa` (science/Node/live HTTP), or
-`python -m rivraq.tools.codex_qa --visual --require-visual` for the 56-case
+`python -m rivraq.tools.codex_qa --visual --require-visual` for the 128-case
 real-Chromium viewport gate and live map lifecycle. A missing Chromium must
 report `BLOCKED` with exit code 2, **never a screenshot PASS**; outputs go
 into a unique `RIVRAQ_CODEX_QA/run-*/` outside the app source. On a computer
@@ -212,7 +238,7 @@ From `rivraq/` after `npm ci`, run `npm test`. The release generator creates a d
 
 **No Kiro, AI credits, AWS account, server hosting, user sign-in or subscription is required.** If the browser doesn't open automatically, use the `RIVRAQ_READY_URL` printed in the window. Different runs choose different available ports; do not hardcode a port.
 
-If an old map still appears, refresh the browser with `Ctrl+F5`, open the local `/health` route to check `"version": "0.24.0"`, and expand **Map connection details**. This separates opening an old installation from a real external tile-provider or WebGL failure.
+If an old map still appears, refresh the browser with `Ctrl+F5`, open the local `/health` route to check `"version": "0.28.0"`, and expand **Map connection details**. This separates opening an old installation from a real external tile-provider or WebGL failure.
 
 ## v0.14 Scientific Evidence Expansion — what can a claim actually prove?
 
