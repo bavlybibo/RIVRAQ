@@ -56,7 +56,7 @@ def store_snapshot(snapshot: Snapshot, response_headers: dict[str, str] | None =
         raise ValueError("Only on-demand captures may enter the durable store")
     safe_headers = {
         key: str(value)[:512] for key, value in (response_headers or {}).items()
-        if key in {"Date", "ETag", "Last-Modified", "Content-Type"}
+        if key in {"Date", "ETag", "Last-Modified", "Content-Type", "HTTP-Status", "Retrieval-Method"}
     }
     with closing(_connect()) as db, db:
         before = db.total_changes

@@ -39,7 +39,11 @@ REVIEW_COLUMNS = ("case_id", "event_id", "source", "product_type", "code",
                   "source_json_pointer", "earlier_json_pointer", "raw_file")
 LABEL_COLUMNS = ("case_id", "reviewer_id", "verdict", "annotation_protocol_id")
 ADJUDICATION_COLUMNS = ("case_id", "adjudicated_verdict", "adjudicator_id", "rationale")
-ANNOTATION_PROTOCOL_ID = "RIVRAQ-P2-DEC2026-V1"
+ANNOTATION_PROTOCOL_ID = "RIVRAQ-P2-DEC2026-V2"
+PROSPECTIVE_START = "2026-12-05"
+PROSPECTIVE_END = "2026-12-11"  # Exclusive: includes all of December 10 UTC.
+PROSPECTIVE_SEED = "RIVRAQ-PHASE2-DEC2026-v2"
+PROSPECTIVE_TARGET = 24
 WINDOW_PATTERN = re.compile(r"^\d{4}-\d\d-\d\d$")
 
 
@@ -384,9 +388,14 @@ def prepare_blind_review(folder: Path) -> dict:
     rows = _packet_rows(folder, audit=audit)
     if set(REVIEW_CLAIMS) != set(QUESTIONS):
         raise EvidenceError("Reviewer workbook question vocabulary differs from the preregistered claim inventory")
+    frame_grade = audit["sampling_frame_acquisition_grade"]
+    try:
+        require_prospective_protocol(load_selection(folder))
+    except EvidenceError:
+        frame_grade = "PRACTICE_ONLY_PROTOCOL_MISMATCH"
     workbook = render_review_workbook(rows, audit["captures"],
                                       selection_sha256=audit["selection_sha256"],
-                                      frame_grade=audit["sampling_frame_acquisition_grade"])
+                                      frame_grade=frame_grade)
     output = folder / "review"
     output.mkdir(exist_ok=True)
     if any(output.iterdir()):
@@ -428,12 +437,22 @@ def _csv_index(path: Path, fields: tuple[str, ...]) -> dict[str, dict]:
     return index
 
 
+def require_prospective_protocol(selection: dict) -> None:
+    """Generic/historical selection replay is not prospective score admission."""
+    if (selection.get("window_utc") != {"start_inclusive": PROSPECTIVE_START,
+                                       "end_exclusive": PROSPECTIVE_END}
+            or selection.get("sample", {}).get("seed") != PROSPECTIVE_SEED
+            or selection.get("sample", {}).get("requested_event_clusters") != PROSPECTIVE_TARGET):
+        raise EvidenceError("Selection differs from the frozen December prospective protocol; historical or custom frames are practice only")
+
+
 def evaluate_blind_review(folder: Path) -> dict:
     # An HTTP-unattested user file can be explored and used for practice
     # packets, but it is NOT an authenticated prospective sampling frame.
     frozen = load_selection(folder)
     if frozen["frame"].get("source_acquisition_grade") != "RECORDED_OFFICIAL_HTTPS_HTTP_200_LOCALLY_UNATTESTED":
         raise EvidenceError("Unverified sampling frame cannot be scored as a prospective official-source heldout benchmark")
+    require_prospective_protocol(frozen)
     audit = audit_captures(folder)
     current_rows = _packet_rows(folder, audit=audit)
     expected_workbook = render_review_workbook(current_rows, audit["captures"],
@@ -521,7 +540,7 @@ def main() -> None:
     freeze.add_argument("--frame", type=Path, required=True)
     freeze.add_argument("--start", required=True)
     freeze.add_argument("--end", required=True)
-    freeze.add_argument("--seed", default="RIVRAQ-PHASE2-DEC2026-v1")
+    freeze.add_argument("--seed", default=PROSPECTIVE_SEED)
     freeze.add_argument("--n", type=int, default=24)
     sub.add_parser("acquire", help="Fetch selected ComCat event histories; never replace failures")
     sub.add_parser("audit", help="Verify saved source bytes and give true sample denominators")

@@ -14,7 +14,7 @@ import math
 import re
 from typing import Any
 
-from rivraq.science import EvidenceError, geographic_distance
+from rivraq.science import EvidenceError, geographic_distance, great_circle_km
 
 
 MAX_COMCAT_BYTES = 5_000_000
@@ -116,7 +116,7 @@ def _reported_method_view(product: dict) -> tuple[dict[str, str], dict[str, str]
             states[name] = "NULL"
         else:
             candidate = _field_value(props[name])
-            if candidate is None or not candidate.strip():
+            if candidate is None or not candidate.strip() or len(str(props[name])) > 90:
                 states[name] = "UNSUPPORTED_TYPE"
             else:
                 states[name] = "PRESENT"
@@ -193,6 +193,8 @@ def _method_and_estimate_audit(older: dict, newer: dict,
             continue
         if older["status"] in DELETED_STATUSES or newer["status"] in DELETED_STATUSES:
             reason = "DELETED_PRODUCT_VERSION"
+        elif any(field in version.get("display_truncated_fields", []) for version in (older, newer)):
+            reason = "DISPLAY_TRUNCATED_SOURCE_VALUE"
         elif (older["reported_field_states"][field] != "PRESENT"
               or newer["reported_field_states"][field] != "PRESENT"):
             reason = "MISSING_OR_UNSUPPORTED_VALUE"
@@ -223,7 +225,8 @@ def _method_and_estimate_audit(older: dict, newer: dict,
     }
 
 
-def _reported_coordinate_shift(older: dict, newer: dict, product_type: str) -> dict | None:
+def _reported_coordinate_shift(older: dict, newer: dict, product_type: str,
+                               coordinate_model: str = "auto") -> dict | None:
     """Descriptive source-product point estimates; not earthquake relocation.
 
     No covariance, location confidence region or statistical test accompanies
@@ -235,6 +238,8 @@ def _reported_coordinate_shift(older: dict, newer: dict, product_type: str) -> d
         return None
     values = []
     for version in (older, newer):
+        if any(field in version.get("display_truncated_fields", []) for field in ("latitude", "longitude")):
+            return None
         props = version["reported_properties"]
         try:
             lat = float(props["latitude"])
@@ -244,7 +249,11 @@ def _reported_coordinate_shift(older: dict, newer: dict, product_type: str) -> d
         if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
             return None
         values.append((lat, lon))
-    distance, method = geographic_distance(*values[0], *values[1])
+    if coordinate_model == "spherical":
+        distance = great_circle_km(*values[0], *values[1])
+        method = "spherical Haversine fallback"
+    else:
+        distance, method = geographic_distance(*values[0], *values[1])
     return {"reported_surface_separation_km": round(distance, 4),
             "distance_model": method,
             "interpretation": "Separation between two source-reported origin point estimates; not physical movement or statistically significant relocation.",
@@ -252,7 +261,9 @@ def _reported_coordinate_shift(older: dict, newer: dict, product_type: str) -> d
 
 
 def parse_comcat_archive(raw: bytes, source_url: str, captured_at: str,
-                         provenance: str = "official-api") -> dict:
+                         provenance: str = "official-api", *, coordinate_model: str = "auto") -> dict:
+    if coordinate_model not in {"auto", "spherical"}:
+        raise EvidenceError("Unsupported coordinate-distance model")
     if not raw or len(raw) > MAX_COMCAT_BYTES:
         raise EvidenceError("ComCat source must be a nonempty GeoJSON response at most 5 MB")
     try:
@@ -318,6 +329,10 @@ def parse_comcat_archive(raw: bytes, source_url: str, captured_at: str,
                 "update_time": utc, "update_millis": updated, "status": status,
                 "preferred_weight_reported": weight, "reported_properties": _fields(item),
                 "reported_field_states": _field_states(item),
+                "display_truncated_fields": [field for field in FOCUS_FIELDS
+                    if isinstance(item.get("properties"), dict)
+                    and isinstance(item["properties"].get(field), str)
+                    and len(item["properties"][field]) > 90],
                 "reported_method_fields": method_fields,
                 "reported_method_field_states": method_states,
                 "product_object_sha256": normalized_object_sha256,
@@ -361,7 +376,7 @@ def parse_comcat_archive(raw: bytes, source_url: str, captured_at: str,
                                                       "deleted_version_involved": older["status"] in DELETED_STATUSES
                                                       or newer["status"] in DELETED_STATUSES},
                                 "content_bytes_compared": False,
-                                "reported_origin_separation": _reported_coordinate_shift(older, newer, key[1])})
+                                "reported_origin_separation": _reported_coordinate_shift(older, newer, key[1], coordinate_model)})
         result_chains.append({"source": key[0], "type": key[1], "code": key[2],
                               "genuine_product_version_chain": is_history,
                               "versions": versions, "adjacent_transitions": transitions})

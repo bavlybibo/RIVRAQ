@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlparse
 from rivraq.claim_passport import make_passport
 from rivraq.human_validation import CLAIM_IDS, development_event_ids, evaluate_external_labels
 from rivraq.phase2_holdout import (ANNOTATION_PROTOCOL_ID, FRAME_MAX_BYTES, REVIEW_CLAIMS, _packet_rows, audit_captures,
+                                   PROSPECTIVE_SEED, PROSPECTIVE_TARGET,
                                    capture_selected, download_frame,
                                    evaluate_blind_review, frame_url, freeze_selection,
                                    load_selection, make_selection, prepare_blind_review)
@@ -28,7 +29,7 @@ from rivraq.review_workbook import QUESTIONS, render_review_workbook
 from rivraq.science import EvidenceError
 
 
-START, END = "2026-12-05", "2026-12-10"
+START, END = "2026-12-05", "2026-12-11"
 SOURCE_URL = frame_url(START, END)
 DAY = int(datetime(2026, 12, 6, tzinfo=timezone.utc).timestamp() * 1000)
 NEW_IDS = ("us99999f01", "us99999f02", "us99999f03", "us99999f04", "us99999f05")
@@ -79,18 +80,21 @@ class ProspectiveHoldoutPipelineTests(unittest.TestCase):
 
     def make_frozen(self, root: Path, *, ids=NEW_IDS, target=4,
                     synthetic_transport_receipt=False) -> dict:
+        if synthetic_transport_receipt:
+            # Four available SYNTHETIC events under the actual up-to-24 policy.
+            ids, target = ids[:4], PROSPECTIVE_TARGET
         frame = synthetic_feed(ids=ids)
         # The following receipt is MOCKED only inside a SYNTHETIC unit test.
         # It is not an actual independent USGS acquisition or a real benchmark.
         mocked_receipt = ({"url": SOURCE_URL, "status": 200,
                            "headers_recorded": {"Content-Type": "application/json"},
-                           "local_captured_at": "2026-12-10T00:05:00Z",
+                           "local_captured_at": "2026-12-11T00:05:00Z",
                            "sha256": hashlib.sha256(frame).hexdigest(), "bytes": len(frame),
                            "http_method": "GET", "redirect_followed": False,
                            "publisher_signature_verified": False}
                           if synthetic_transport_receipt else None)
         selection = make_selection(frame, start=START, end=END,
-                                   seed="PUBLIC-PREREG-DEC-2026", max_events=target,
+                                   seed=PROSPECTIVE_SEED if synthetic_transport_receipt else "PUBLIC-PREREG-DEC-2026", max_events=target,
                                    source_url=SOURCE_URL, source_receipt=mocked_receipt)
         freeze_selection(root, frame, selection)
         return selection
@@ -194,14 +198,14 @@ class ProspectiveHoldoutPipelineTests(unittest.TestCase):
         raw = synthetic_feed()
         receipt = {"url": SOURCE_URL, "status": 200,
                    "headers_recorded": {"Content-Type": "application/json"},
-                   "local_captured_at": "2026-12-09T23:59:59Z",
+                   "local_captured_at": "2026-12-10T23:59:59Z",
                    "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
                    "http_method": "GET", "redirect_followed": False,
                    "publisher_signature_verified": False}
         with self.assertRaisesRegex(EvidenceError, "before the UTC sampling window ended"):
             make_selection(raw, start=START, end=END, seed="fixed", max_events=4,
                            source_url=SOURCE_URL, source_receipt=receipt)
-        receipt["local_captured_at"] = "2026-12-10T00:00:00Z"
+        receipt["local_captured_at"] = "2026-12-11T00:00:00Z"
         accepted = make_selection(raw, start=START, end=END, seed="fixed", max_events=4,
                                   source_url=SOURCE_URL, source_receipt=receipt)
         self.assertEqual(accepted["frame"]["source_acquisition_grade"],

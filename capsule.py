@@ -133,7 +133,7 @@ def verify_capsule(package: bytes, trusted_public_pem: bytes | None = None) -> d
             try:
                 return archive.read(name)
             except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error,
-                    EOFError, OSError, RuntimeError, KeyError, ValueError) as exc:
+                    EOFError, OSError, RuntimeError, KeyError, ValueError, NotImplementedError) as exc:
                 raise EvidenceError(f"Evidence ZIP member is damaged or unreadable: {name}") from exc
 
         names = archive.namelist()
@@ -173,11 +173,17 @@ def verify_capsule(package: bytes, trusted_public_pem: bytes | None = None) -> d
         members = manifest.get("snapshots")
         if not isinstance(members, list) or not (1 <= len(members) <= 8):
             raise EvidenceError("Manifest snapshot list invalid")
-        expected_names = {m.get("name") for m in members if isinstance(m, dict)}
+        if any(not isinstance(member, dict) or not isinstance(member.get("name"), str)
+               for member in members):
+            raise EvidenceError("Manifest snapshot members require string names")
+        expected_names = {m["name"] for m in members}
         if expected_names != (set(names) - required) or len(expected_names) != len(members):
             raise EvidenceError("ZIP members differ from signed manifest")
         snapshots = []
         for member in members:
+            if any(not isinstance(member.get(field), str)
+                   for field in ("sha256", "source_url", "captured_at", "provenance")):
+                raise EvidenceError("Manifest snapshot metadata requires string values")
             name = member["name"]
             raw = safe_read(name)
             if hashlib.sha256(raw).hexdigest() != member.get("sha256"):

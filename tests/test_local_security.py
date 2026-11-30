@@ -19,6 +19,11 @@ class LocalOriginTests(unittest.TestCase):
             "Origin":"http://testserver", "Sec-Fetch-Site":"same-origin"
         }).status_code, 200)
 
+    def test_local_workbench_cannot_be_embedded_for_clickjacking(self):
+        result = self.client.get('/')
+        self.assertEqual(result.headers['X-Frame-Options'], 'DENY')
+        self.assertEqual(result.headers['Content-Security-Policy'], "frame-ancestors 'none'")
+
     def test_dns_rebinding_host_header_is_rejected(self):
         for hostname in ("evil.example", "localhost.evil.example", "127.0.0.1.evil.example"):
             with self.subTest(hostname=hostname):
@@ -30,6 +35,9 @@ class LocalOriginTests(unittest.TestCase):
             with self.subTest(url=url):
                 result=getattr(self.client,method)(url,headers={"Origin":"https://attacker.invalid"})
                 self.assertEqual(result.status_code,403)
+
+    def test_malformed_origin_is_rejected_without_server_error(self):
+        self.assertEqual(self.client.get('/api/official-curated', headers={'Origin':'http://['}).status_code, 403)
 
     def test_cross_site_browser_metadata_is_rejected(self):
         for status in ("cross-site","same-site"):

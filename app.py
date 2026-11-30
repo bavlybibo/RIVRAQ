@@ -14,7 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request as UrlRequest, build_opener
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -25,10 +25,10 @@ from rivraq.claim_survival import replay_origin_assertions
 from rivraq.comcat_revisions import MAX_COMCAT_BYTES, official_query, parse_comcat_archive
 from rivraq.comcat_store import index_comcat, load_latest_comcat, store_comcat
 from rivraq.data_quality import audit_feed, catalog_feed
-from rivraq.evidence_corpus import corpus_inventory, evaluate_reference
+from rivraq.evidence_corpus import CAPTURE_CLOCKS, _pinned_bytes, corpus_inventory, evaluate_reference
 from rivraq.history import available_events, history_info, load_snapshots, store_snapshot
 from rivraq.provenance import evidence_receipt
-from rivraq.science import EvidenceError, MAX_RAW_BYTES, Snapshot, make_fixture, report_for
+from rivraq.science import EvidenceError, MAX_RAW_BYTES, Snapshot, make_fixture, parse_event, report_for
 
 
 BASE = Path(__file__).resolve().parent
@@ -56,13 +56,18 @@ async def protect_local_origin(request: Request, call_next):
         if fetch_site in {"cross-site", "same-site"}:
             return JSONResponse({"detail": "Cross-site access to the local evidence API is blocked"}, status_code=403)
         if origin:
-            parsed = urlsplit(origin)
+            try:
+                parsed = urlsplit(origin)
+            except ValueError:
+                return JSONResponse({"detail": "Invalid Origin header"}, status_code=403)
             if (parsed.scheme, parsed.netloc.lower()) != (request.url.scheme, host.lower()):
                 return JSONResponse({"detail": "Cross-origin access to the local evidence API is blocked"}, status_code=403)
 
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
     return response
 DEMO = make_fixture()
 CURATED_PATH = BASE / "data" / "usgs_event_us6000ue97_2026-11-29.geojson"
@@ -73,9 +78,8 @@ FEED_CAPTURE_DESCRIPTION = "Saved 2026-11-29 17:20:10 UTC; local filesystem writ
 # UTC timestamp derived from the raw download file's modification time, not an
 # upstream signed timestamp. The original HTTP headers were not archived.
 CURATED = [Snapshot(
-    raw=CURATED_PATH.read_bytes(), source_url=CURATED_URL,
-    captured_at=datetime.fromtimestamp(CURATED_PATH.stat().st_mtime, tz=timezone.utc)
-    .isoformat().replace("+00:00", "Z"), provenance="official-curated"
+    raw=_pinned_bytes("us6000ue97"), source_url=CURATED_URL,
+    captured_at=CAPTURE_CLOCKS["us6000ue97"], provenance="official-curated"
 )]
 LIVE: dict[str, list[Snapshot]] = {}
 LOCK = threading.Lock()
@@ -115,10 +119,14 @@ def _official_response(request: UrlRequest, expected_url: str, *, timeout: int,
             status = getattr(reply, "status", None)
             if type(status) is not int or status != 200:
                 raise EvidenceError(f"Official source HTTP status is not 200 ({status!r})")
+            content_type = reply.headers.get("Content-Type")
+            if isinstance(content_type, str) and content_type.split(";", 1)[0].strip().lower() not in {
+                    "application/json", "application/geo+json", "application/geojson"}:
+                raise EvidenceError("Official source did not return a JSON Content-Type")
             raw = reply.read(max_bytes + 1)
             headers = {name: reply.headers.get(name) for name in
                        ("Date", "ETag", "Last-Modified", "Content-Type")
-                       if reply.headers.get(name) is not None}
+                       if isinstance(reply.headers.get(name), str)}
             headers["HTTP-Status"] = "200"
             headers["Retrieval-Method"] = "GET"
             return raw, headers
@@ -144,6 +152,17 @@ async def read_bounded(request: Request, limit: int, label: str) -> bytes:
             raise HTTPException(413, detail=f"{label} exceeds {limit:,} bytes")
         collected.extend(chunk)
     return bytes(collected)
+
+
+async def capture_payload(request: Request) -> dict[str, Any]:
+    raw = await read_bounded(request, 4096, "Capture request")
+    try:
+        payload = json.loads(raw)
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise HTTPException(422, detail="Capture request must be a JSON object with an event_id") from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(422, detail="Capture request must be a JSON object with an event_id")
+    return payload
 
 
 @app.get("/")
@@ -182,13 +201,13 @@ def official_curated() -> dict:
 
 @app.get("/api/research/quality")
 def research_quality() -> dict:
-    return audit_feed(FEED_PATH.read_bytes(), FEED_URL, FEED_CAPTURE_DESCRIPTION)
+    return audit_feed(_bundled_source("4p5_week"), FEED_URL, FEED_CAPTURE_DESCRIPTION)
 
 
 @app.get("/api/research/catalog")
 def research_catalog() -> dict:
     """Expose the archived feed's *actual* summary rows for local inspection."""
-    return catalog_feed(FEED_PATH.read_bytes(), FEED_URL, FEED_CAPTURE_DESCRIPTION)
+    return catalog_feed(_bundled_source("4p5_week"), FEED_URL, FEED_CAPTURE_DESCRIPTION)
 
 
 @app.get("/api/research/corpus")
@@ -203,6 +222,13 @@ def research_claim_reference() -> dict:
     return evaluate_reference()
 
 
+def _bundled_source(key: str) -> bytes:
+    try:
+        return _pinned_bytes(key)
+    except (EvidenceError, OSError) as exc:
+        raise HTTPException(503, detail="Bundled source unavailable or frozen SHA-256 mismatch; no substitute data used") from exc
+
+
 def _comcat_archived_bytes(event_id: str, curated: bool = False) -> tuple[bytes, str, str, str, dict]:
     if not EVENT_ID_RE.fullmatch(event_id):
         raise HTTPException(422, detail="Invalid event ID")
@@ -213,8 +239,7 @@ def _comcat_archived_bytes(event_id: str, curated: bool = False) -> tuple[bytes,
     path = COMCAT_CASE_FILES.get(event_id)
     if path is None or not path.is_file():
         raise HTTPException(404, detail="No archived ComCat product history for that event. Use Capture official history first.")
-    acquired = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).isoformat().replace("+00:00", "Z")
-    return path.read_bytes(), official_query(event_id), acquired, "official-curated", {}
+    return _bundled_source(event_id), official_query(event_id), CAPTURE_CLOCKS[event_id], "official-curated", {}
 
 
 @app.get("/api/comcat/cases")
@@ -224,8 +249,8 @@ def comcat_cases() -> dict:
     for identifier, path in COMCAT_CASE_FILES.items():
         if not path.is_file():
             continue
-        clock = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).isoformat().replace("+00:00", "Z")
-        report = parse_comcat_archive(path.read_bytes(), official_query(identifier), clock, "official-curated")
+        clock = CAPTURE_CLOCKS[identifier]
+        report = parse_comcat_archive(_bundled_source(identifier), official_query(identifier), clock, "official-curated")
         examples.append({key: report[key] for key in (
             "event_id", "place", "raw_sha256", "raw_byte_count",
             "genuine_version_chains", "superseded_product_versions", "captured_at", "provenance")})
@@ -271,7 +296,7 @@ def comcat_raw(event_id: str, view: str = "latest") -> Response:
 
 
 @app.post("/api/comcat/fetch")
-def capture_comcat_history(payload: dict[str, Any]) -> dict:
+def capture_comcat_history(payload: dict[str, Any] = Depends(capture_payload)) -> dict:
     """User-triggered, exact-host, bounded official ComCat version lookup."""
     event_id = payload.get("event_id")
     try:
@@ -373,7 +398,7 @@ def _add_live_history(snapshot: Snapshot, headers: dict[str, str] | None = None)
 
 
 @app.post("/api/usgs/fetch")
-def fetch_usgs(payload: dict[str, Any]) -> dict:
+def fetch_usgs(payload: dict[str, Any] = Depends(capture_payload)) -> dict:
     event_id = payload.get("event_id")
     if not isinstance(event_id, str) or not EVENT_ID_RE.fullmatch(event_id):
         raise HTTPException(422, detail="Use an alphanumeric USGS event ID (3–48 chars)")
@@ -391,6 +416,8 @@ def fetch_usgs(payload: dict[str, Any]) -> dict:
         raise HTTPException(502, detail="USGS response exceeded 1 MB prototype limit")
     snapshot = Snapshot(raw, url, datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "official-api")
     try:
+        if parse_event(snapshot)["id"] != event_id:
+            raise EvidenceError("Returned event ID differs from the requested event; no response was saved")
         report, changed = _add_live_history(snapshot, headers)
     except EvidenceError as exc:
         raise HTTPException(502, detail=f"USGS response was not a supported event: {exc}") from exc

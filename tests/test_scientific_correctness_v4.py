@@ -104,6 +104,14 @@ class ScientificCorrectnessV4Tests(unittest.TestCase):
         self.assertFalse(trans["reported_qualified_estimate_value_changes"])
         self.assertEqual(claim_for(passport)["verdict"], "NOT_OBSERVED")
 
+    def test_display_truncation_cannot_turn_invalid_source_text_into_measurement(self):
+        invalid = '26.1' + ' ' * 86 + 'not-a-number'
+        trans, passport = transition_for({'latitude': invalid}, {'latitude': '26.2'})
+        self.assertFalse(trans['reported_qualified_estimate_value_changes'])
+        self.assertEqual(claim_for(passport)['verdict'], 'INSUFFICIENT_EVIDENCE')
+        self.assertEqual(trans['reported_blocked_estimate_value_changes'][0]['why_not_comparable'],
+                         'DISPLAY_TRUNCATED_SOURCE_VALUE')
+
     def test_nonfinite_and_out_of_range_coordinate_text_is_not_scientific_evidence(self):
         cases = [({"magnitude": "NaN", "magnitude-type": "mww"},
                   {"magnitude": "5.4", "magnitude-type": "mww"}),

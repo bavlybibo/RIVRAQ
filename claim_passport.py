@@ -46,7 +46,7 @@ def strict_json(raw: bytes) -> dict:
     try:
         value = json.loads(raw, parse_constant=lambda constant: (_ for _ in ()).throw(
             ValueError(f"Nonfinite JSON constant: {constant}")))
-    except (ValueError, UnicodeError, TypeError) as exc:
+    except (ValueError, UnicodeError, TypeError, RecursionError) as exc:
         raise EvidenceError("Passport contains invalid strict JSON") from exc
     if not isinstance(value, dict):
         raise EvidenceError("Passport and manifest must be JSON objects")
@@ -469,7 +469,7 @@ def verify_signed_bundle(payload: bytes, trusted_public_pem: bytes | None = None
             try:
                 return archive.read(member)
             except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error, EOFError,
-                    OSError, RuntimeError, KeyError, ValueError) as exc:
+                    OSError, RuntimeError, KeyError, ValueError, NotImplementedError) as exc:
                 raise EvidenceError(f"Damaged passport ZIP member: {member}") from exc
         manifest_raw, signature = read("manifest.json"), read("manifest.ed25519.sig")
         signer_key, passport_raw, raw = (read("signer_public.pem"), read("passport.json"),
@@ -484,7 +484,9 @@ def verify_signed_bundle(payload: bytes, trusted_public_pem: bytes | None = None
             raise EvidenceError("Passport signature, signer key or JSON is invalid") from exc
         expected = {SCHEMA_V4: BUNDLE_SCHEMA_V4, SCHEMA_V3: BUNDLE_SCHEMA_V3, SCHEMA: BUNDLE_SCHEMA,
                     LEGACY_SCHEMA: LEGACY_BUNDLE_SCHEMA}
-        if (manifest.get("schema") != expected.get(passport.get("schema"))
+        if (not isinstance(passport.get("schema"), str)
+                or passport["schema"] not in expected
+                or manifest.get("schema") != expected[passport["schema"]]
                 or manifest_raw != canonical(manifest) or passport_raw != canonical(passport)):
             raise EvidenceError("Passport schema or canonical byte contract is invalid")
         if (manifest.get("signer_public_sha256") != hashlib.sha256(signer_key).hexdigest()
@@ -498,6 +500,21 @@ def verify_signed_bundle(payload: bytes, trusted_public_pem: bytes | None = None
         required_original = ("url", "captured_at", "provenance_label")
         if any(k not in subject for k in required_subject) or any(k not in original for k in required_original):
             raise EvidenceError("Signed passport is missing required source or product selectors")
+        if any(not isinstance(original[key], str) or not original[key]
+               for key in required_original):
+            raise EvidenceError("Signed passport source metadata requires nonempty strings")
+        metadata = passport.get("capture_metadata")
+        if passport["schema"] != LEGACY_SCHEMA:
+            if (not isinstance(metadata, dict)
+                    or not isinstance(metadata.get("http_response_headers_recorded"), dict)
+                    or any(not isinstance(key, str) or not isinstance(value, str)
+                           for key, value in metadata["http_response_headers_recorded"].items())):
+                raise EvidenceError("Signed passport capture metadata or headers are malformed")
+            status = metadata.get("http_status_recorded")
+            if status is not None and (type(status) is not int or not 100 <= status <= 599):
+                raise EvidenceError("Signed passport HTTP status is malformed")
+            if metadata.get("retrieval_method_recorded") not in (None, "GET"):
+                raise EvidenceError("Signed passport retrieval method is malformed")
         recomputed = make_passport(raw, original["url"], original["captured_at"],
                                    original["provenance_label"], subject["source"],
                                    subject["product_type"], subject["code"],
