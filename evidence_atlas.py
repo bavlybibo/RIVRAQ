@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from rivraq.claim_passport import make_passport
 from rivraq.comcat_revisions import DELETED_STATUSES, parse_comcat_archive
-from rivraq.science import EvidenceError, geographic_distance
+from rivraq.science import EvidenceError, Geodesic, geographic_distance
 
 SCHEMA = 'rivraq-evidence-atlas-trace-v1'
 MOMENT_METHODS = frozenset({'mw', 'mww', 'mwc', 'mwb', 'mwr', 'mwp'})
@@ -151,6 +151,30 @@ def estimate_deltas(transition: dict | None, product_type: str) -> list[dict]:
     return result
 
 
+def local_comparison(earlier: dict | None, selected: dict | None) -> dict:
+    """Earlier-centered WGS84 azimuthal-equidistant display, without jitter."""
+    result = {'status': 'UNAVAILABLE', 'units': 'km', 'projection': 'WGS84 azimuthal equidistant, centered on earlier included point',
+              'significance': 'WITHHELD', 'basemap_detail': False,
+              'interpretation': 'Coordinates compare source estimates; no physical movement, uncertainty area or statistical significance is inferred.'}
+    if not earlier or not selected:
+        return {**result, 'reason': 'NO_VALID_ORIGIN_COORDINATE_PAIR'}
+    if Geodesic is None:
+        return {**result, 'reason': 'WGS84_LIBRARY_UNAVAILABLE'}
+    inverse = Geodesic.WGS84.Inverse(earlier['latitude'], earlier['longitude'], selected['latitude'], selected['longitude'])
+    distance = inverse['s12'] / 1000
+    if distance > 500:
+        return {**result, 'reason': 'SEPARATION_EXCEEDS_500_KM_LOCAL_DISPLAY_POLICY'}
+    coincident = distance == 0
+    azimuth = None if coincident else inverse['azi1']
+    east = 0.0 if coincident else distance * math.sin(math.radians(azimuth))
+    north = 0.0 if coincident else distance * math.cos(math.radians(azimuth))
+    return {**result, 'status': 'AVAILABLE', 'distance_km': distance, 'coincident': coincident,
+            'initial_azimuth_degrees': azimuth,
+            'earlier': {**earlier, 'east_km': 0.0, 'north_km': 0.0},
+            'selected': {**selected, 'east_km': east, 'north_km': north},
+            'formula': 'E=s*sin(azi1), N=s*cos(azi1); s from WGS84 inverse; one uniform display scale'}
+
+
 def atlas_trace(raw: bytes, source_url: str, captured_at: str, provenance: str,
                 source: str, product_type: str, code: str, update_millis: int,
                 headers: dict | None = None) -> dict:
@@ -217,7 +241,8 @@ def atlas_trace(raw: bytes, source_url: str, captured_at: str, provenance: str,
             'event_id': report['event_id'], 'place': report['place'], 'source_sha256': digest,
             'chain_identity': {'source': source, 'type': product_type, 'code': code},
             'selected_version': selected, 'selected_point': b, 'earlier_point': a, 'context_point': context_point,
-            'transition': transition, 'geometry': geometry, 'estimate_deltas': estimate_deltas(transition, product_type),
+            'transition': transition, 'geometry': geometry, 'local_comparison': local_comparison(a, b),
+            'estimate_deltas': estimate_deltas(transition, product_type),
             'moment_ratio': moment_ratio(earlier, selected, transition),
             'frontier': [frontier(c, current, bool(a and b) or bool(transition and transition['reported_qualified_estimate_value_changes'])) for c in current['claims']], 'stability': rows,
             'quality_dimensions': quality,

@@ -45,6 +45,15 @@ description: Audit RIVRAQ scientific claims, ComCat product-version data, source
    tune claim rules on them, overwrite source bodies/protocols, or package
    reviewer files. Record late acquisition and lack of external registration;
    date-window closure alone never establishes scientific validation.
+10. Local comparison uses the WGS84 inverse azimuth/distance in an
+    earlier-centered equidistant plane. Verify uniform axes, source coordinates,
+    coincident and antimeridian cases. Never jitter geography, confuse label
+    offsets with marker locations, or present a connecting line as physical
+    earthquake movement. See `docs/V029_LOCAL_COMPARISON.md`.
+11. Compare the release manifest against the precollection engine files,
+    protocol, frame, selection and source-only workbook. Hash the blank CSVs
+    separately. The November archive and its full alias audit remain BLOCKED
+    until the original bytes can be checked. Keep private packets outside the ZIP.
 
 For details, consult `docs/PHASE2_QUALITY_AND_EVALUATION_V0.26.md` and
 `docs/GENHACKS_SUBMISSION_CHECKLIST.md` only when the task calls for them.

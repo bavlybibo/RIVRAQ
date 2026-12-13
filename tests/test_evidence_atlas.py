@@ -9,7 +9,9 @@ from fastapi.testclient import TestClient
 from rivraq.app import app
 from rivraq.claim_passport import make_passport, canonical, verify_signed_bundle
 from rivraq.comcat_revisions import official_query
-from rivraq.evidence_atlas import atlas_trace, missing_paths
+from rivraq.evidence_atlas import atlas_trace, missing_paths, local_comparison
+from geographiclib.geodesic import Geodesic
+import math
 from rivraq.evidence_corpus import _pinned_bytes, CAPTURE_CLOCKS
 
 ID='RIVRAQ-QA-ATLAS'
@@ -68,6 +70,33 @@ class EvidenceAtlasTests(unittest.TestCase):
         for change in ({'depth':None,'eventtime':None},{'_status':'DELETE','depth':'11'},
                        {'depth':'NaN','eventtime':'invalid'}):
             self.assertEqual(trace_for(synthetic([{},change]))['estimate_deltas'],[])
+
+    def test_local_projection_preserves_wgs84_distance_and_recovers_source_coordinates(self):
+        a={'latitude':53.7187,'longitude':158.0792};b={'latitude':53.7048,'longitude':157.9928}
+        view=local_comparison(a,b);p=view['selected']
+        self.assertAlmostEqual(math.hypot(p['east_km'],p['north_km']),5.91086472323884,places=10)
+        self.assertLess(p['east_km'],0);self.assertLess(p['north_km'],0)
+        restored=Geodesic.WGS84.Direct(a['latitude'],a['longitude'],view['initial_azimuth_degrees'],view['distance_km']*1000)
+        self.assertAlmostEqual(restored['lat2'],b['latitude'],places=9)
+        self.assertAlmostEqual(restored['lon2'],b['longitude'],places=9)
+        self.assertEqual(view['significance'],'WITHHELD')
+
+    def test_local_projection_antimeridian_uses_short_ellipsoidal_path(self):
+        view=local_comparison({'latitude':0,'longitude':179.99},{'latitude':0,'longitude':-179.99})
+        self.assertAlmostEqual(view['selected']['east_km'],2.22638981586,places=8)
+        self.assertAlmostEqual(view['selected']['north_km'],0,places=10)
+        self.assertEqual(view['selected']['longitude'],-179.99)
+
+    def test_local_projection_coincident_points_are_not_artificially_separated(self):
+        view=local_comparison({'latitude':10,'longitude':180},{'latitude':10,'longitude':-180})
+        self.assertTrue(view['coincident']);self.assertIsNone(view['initial_azimuth_degrees'])
+        self.assertEqual(view['selected']['east_km'],0);self.assertEqual(view['selected']['north_km'],0)
+
+    def test_local_projection_unavailable_states_never_invent_a_view(self):
+        self.assertEqual(local_comparison(None,{'latitude':0,'longitude':0})['status'],'UNAVAILABLE')
+        with patch('rivraq.evidence_atlas.Geodesic',None):
+            self.assertEqual(local_comparison({'latitude':0,'longitude':0},{'latitude':1,'longitude':1})['reason'],'WGS84_LIBRARY_UNAVAILABLE')
+        self.assertEqual(local_comparison({'latitude':0,'longitude':0},{'latitude':30,'longitude':30})['status'],'UNAVAILABLE')
 
     def test_changed_or_missing_methods_withhold_moment_and_numeric_claim(self):
         for method in ('mb',None,'mwr'):

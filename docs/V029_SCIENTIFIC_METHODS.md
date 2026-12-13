@@ -95,9 +95,12 @@ signed bytes are never silently rewritten to adopt new terminology.
 - [Karney inverse geodesics](https://link.springer.com/article/10.1007/s00190-012-0578-z)
 - [PROV-O](https://www.w3.org/TR/prov-o/) and [DQV](https://www.w3.org/TR/vocab-dqv/)
 
-`tests/test_evidence_atlas.py` contains ten source/adversarial/API regressions:
+`tests/test_evidence_atlas.py` contains sixteen source/adversarial/API regressions:
 actual archived replay, compatible moment semantics, changed/missing methods,
 deleted/null/invalid/truncated data, coordinate rejection, A→B→A adjacency,
 Frontier's non-observation rule, guardrails/provenance, unchanged v4 bytes and
-unverified local import/export without official persistence. Existing science,
+unverified local import/export without official persistence, qualified depth/time
+differences and missingness, WGS84 local direct replay, antimeridian, coincident
+points and unavailable local-view states. The declared local projection and
+equal-axis display policy are in `V029_LOCAL_COMPARISON.md`. Existing science,
 tamper, source-integrity and frozen-protocol tests continue to execute.
