@@ -1,5 +1,16 @@
 # Evidence gaps / honest release boundaries
 
+## Final priorities
+
+| Priority | Status | Boundary and next evidence |
+|---|---|---|
+| P0 for any accuracy claim | NOT TESTED | Two independent reviewers and adjudication are outstanding. Keep engine predictions withheld until review. |
+| P1 for historical replay | BLOCKED | The original November 24-response ZIP and its complete aliases are unavailable. Compare the original bytes against the published digest before replay. |
+| P1 for publisher identity | BLOCKED | No independently trusted USGS signature accompanies these captures. Local verification covers retained bytes and the local signer. |
+| P1 for release scope | PASS with fallback | Windows WebKit uses real Leaflet raster tiles. Its vector presentation failed in local testing. Provider availability remains external and offline coastlines are generalized. |
+| P1 for submission | NOT TESTED | Owner eligibility, license, public links and video remain open. No public action was taken. |
+| P2 for usability | NOT TESTED | Measure the 90-second comprehension target with people. Check human assistive technology, Arabic terminology, small physical phones, browser UI zoom and long sessions. |
+
 ## Real and locally replayable
 
 Five unchanged frozen source bodies; three curated ComCat event histories;

@@ -41,7 +41,7 @@ not changes to historically signed bytes.
 ## Non-goals / unresolved external requirements
 
 No earthquake forecasting, hazard area, physical relocation significance,
-fabricated map detail, new USGS source capture, independent accuracy score,
+fabricated map detail, unsolicited source capture, independent accuracy score,
 reviewer labels, public deployment or competition submission. The original
 24-response November archive remains unavailable; December V2 remains frozen.
 Device/human review and a real prospective study remain separate requirements.
@@ -114,8 +114,8 @@ unsigned sidecar; existing signed exports and offline replay remain available.
 The baseline is `qa_work/v029/baseline/run-20261202T084204Z-11644/` in the
 workspace parent. Its 390 px root spends 1032 px on the opening section before
 the answer, and its Passport view stacks multiple large proof blocks. The
-new opening at 390 px places the title around y=375–450 and the primary export
-around y=557–603. These are actual browser coordinates; the featured source
+final opening at 390 px places the title at y=381–456 and the primary export
+at y=665–711, including the three source-derived quantities. These are actual browser coordinates; the featured source
 and page structure differ, so this is not a controlled speed/scroll benchmark.
 
 The review examined all 128 route/viewport/language tops on labelled contact
@@ -140,3 +140,24 @@ memory profiling. No new decoration or dependencies are justified by these
 open validation tasks. The missing November original archive is BLOCKED;
 December's actual captures and blank packets are documented separately in
 `V029_DECEMBER_COLLECTION.md`, with no engine prediction or human accuracy result.
+
+## Final convergence findings
+
+The clean `f83d681` checkpoint preceded the last bounded refinements. The
+regional Yelizovo separation was below one screen pixel; an earlier-centered
+WGS84 local comparison now declares its separate equal-axis scale. Source
+points remain exact; only regional labels have leader offsets. Coincident
+points share one marker, and antimeridian pairs use the short ellipsoidal path.
+Six secondary layer choices moved into a native disclosure. Deep Evidence/
+Verify/Research views compact the repeated overview and hide the repeated
+import row; source import remains on Map/Revisions. The first matrix caught
+four 390 px task-fold failures; the corrected EN/AR controls pass and their
+actual screenshots were inspected. See `V029_LOCAL_COMPARISON.md`.
+
+An expanded exact-version audit found P0/CVSS-critical MapLibre attribution
+sanitizer vulnerability GHSA-jrc7-96c5-q579 in 5.21.1, missed by the separate
+npm test-dependency graph. The same-major 5.24.1 UMD patch preserves the BSD
+license and records package SHA-512/asset SHA-256. Real Chromium renders the
+synthetic attribution probe and checks both adjacent unsafe attributes are
+absent, independent of CSP. The original failed advisory report is retained.
+See `V029_VENDOR_SECURITY.md`; no scientific engine/evidence bytes changed.

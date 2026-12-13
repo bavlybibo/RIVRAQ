@@ -93,6 +93,17 @@ Windows launch, use `START_RIVRAQ.bat` from the extracted release ZIP.
    rejects any legacy marker/legend before selected coordinates are available.
    Preserve the December exclusion set and Claim Engine hash recorded before
    collection; no cohort data enters development fixtures or release ZIPs.
+9. Preserve exact source marker coordinates at both regional and local scales.
+   The local WGS84 comparison uses equal km axes, no jitter or inferred movement;
+   test coincident/antimeridian pairs. Audit vendored runtime assets separately
+   from npm test dependencies. MapLibre is pinned to patched 5.24.1 with its
+   `SOURCE.json`; real attribution sanitizer regression must render the probe
+   and inspect removed attributes, so CSP cannot conceal an unsafe attribute.
+10. Run the explicit live map test with consent using
+    `python -m rivraq.tests.release_browser_qa`. Inspect the actual saved map
+    pixels, scale and attribution. Windows WebKit uses Leaflet because its
+    WebGL layer appeared blank even with 22 features and a live framebuffer.
+    See `docs/V029_MAP_RELEASE.md` for the evidence and timeout policy.
 
 ## Repository skills
 

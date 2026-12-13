@@ -1,4 +1,23 @@
-# GenHacks 2026 submission gate (updated Nov 30, 2026)
+# GenHacks 2026 submission gate (13 December 2026)
+
+## v0.29 owner checklist
+
+- [x] One production application with a Windows launcher. Read the accompanying
+  FINAL_GATE.json for build, browser, security and extraction evidence.
+- [x] December V2 frame and 24 selected event bodies captured on December 13.
+  Keep all 192 cases per reviewer private and separate from November.
+- [ ] Recover the November original archive before claiming complete alias coverage.
+- [ ] Obtain genuine blind reviews and adjudication before reporting accuracy.
+- [ ] Confirm eligibility, work chronology, third-party notices, original code
+  license and disclosure of AI assistance. Review the official rules below.
+- [ ] Prepare a public-safe code link and embedded video of at most three minutes.
+  Show the source, revision, withheld claims and local verification. Keep private
+  material and signing identities off screen.
+- [ ] Obtain explicit owner authorization before publishing or submitting.
+  Verify the final submission receipt. No submission has been made.
+
+Earlier release notes below are historical. The December capture and local
+browser results above supersede earlier zero-capture and browser availability entries.
 
 Sources: [official rules](https://genhacks-open.devpost.com/rules), [overview/requirements/rubric](https://genhacks-open.devpost.com/), [Devpost global exceptions](https://help.devpost.com/article/144-what-are-the-standard-exceptions-for-global-eligibility).
 
@@ -11,7 +30,7 @@ Sources: [official rules](https://genhacks-open.devpost.com/rules), [overview/re
 - Judges: Impact **25%**, Technical Execution **25%**, Creativity **25%**, Presentation **25%**.
 - Deadline **Dec 26, 2026, 5:00 PM EST / Dec 27 00:00 Cairo**. Submit early.
 
-## Current gate and action checklist
+## Historical gate and action checklist through November 30
 
 **v0.28 local audit:** real Windows Chromium route, interaction and projection
 visibility regressions now execute; source/integrity/API/scientific corrections

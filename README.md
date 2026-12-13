@@ -23,9 +23,17 @@ Detailed maps require explicit activation. English/Arabic core views share
 the same evidence state. The original whole-event tools and diagnostics remain
 available in Advanced source tools, with their separate scope.
 
+The local comparison uses exact WGS84 source coordinates and equal km axes;
+regional context has a separate scale. Coincident points are never jittered.
+The current bundled renderer is MapLibre **5.24.1**, with verified package
+integrity and the attribution sanitizer patch. Historical version notes below
+describe their original releases.
+
 See [product audit](docs/V029_PRODUCT_AUDIT.md),
 [design research](docs/V029_DESIGN_RESEARCH.md),
 [design system](docs/V029_DESIGN_SYSTEM.md),
+[local geographic comparison](docs/V029_LOCAL_COMPARISON.md),
+[vendored security correction](docs/V029_VENDOR_SECURITY.md),
 [scientific methods](docs/V029_SCIENTIFIC_METHODS.md),
 [December collection and blank review packets](docs/V029_DECEMBER_COLLECTION.md),
 [evidence gaps](docs/V029_EVIDENCE_GAPS.md), and

@@ -33,3 +33,11 @@ at zoom 7. Reserve separate space for the scale above narrow attribution,
 check the rectangles and resulting images, and open the raster comparison
 at zoom 9 so both numbers can be read in the featured case. Only the zoom
 changes. Other pairs may still overlap and retain the local comparison.
+
+In the final 12 inspected captures, Chromium and Firefox displayed OpenFreeMap
+geometry with a 20 km bar. Windows WebKit displayed Leaflet raster geography
+and a 10 km bar. At both widths all three engines kept attribution, scale and
+coordinates distinct. The two source estimates were identifiable. Russian
+place names in provider artwork remain as supplied. Desktop WebKit cannot
+establish iPhone behavior. This fallback sacrifices vector styles and relief
+on the affected platform. No assertion of a repaired WebKit compositor is made.

@@ -41,6 +41,20 @@ description: Inspect and test RIVRAQ's actual responsive appearance and interact
    reflow equivalence, real browser UI zoom, desktop WebKit and physical iOS.
    Inspect actual online provider tiles separately from synthetic lifecycle
    fixtures. A failed probe stays in the audit trail after a successful retest.
+8. Review both geographic scales: local comparison and regional context.
+   Exact source points must never be displaced for legibility. Test coincident
+   coordinates, antimeridian crossing, grid scale, label-offset disclosure and
+   source/version synchronization. Advanced layer controls stay discoverable;
+   test the visible primary connect/disconnect action. Deep-task selectors and
+   upload controls must appear within the first 900 px at 390/1440 EN/AR.
+9. For map renderer upgrades, verify exact package integrity and vendored asset
+   hashes, then rerun all three browser engines and the actual attribution
+   sanitizer probe. Its text must render and both adjacent unsafe attributes
+   must be absent; script non-execution alone is insufficient under CSP.
+10. With external map use authorized, run `python -m rivraq.tests.release_browser_qa`.
+    Review both sizes and languages in each engine. Check geographic pixels
+    outside DOM markers, control overlap, attribution, scale and offline return.
+    A tile response and positive feature count can coexist with a blank canvas.
 
 Refer to `docs/CODEX_TEST_PLAN.md` for what is automated versus manual and
 the acceptance threshold. Do not enable external map-network calls without

@@ -21,6 +21,9 @@ python -m rivraq.tools.codex_qa
 # Hard release gate: requires a real Playwright-compatible Chromium.
 python -m rivraq.tools.codex_qa --visual --require-visual
 
+# With consent to request visible provider tiles in three engines
+python -m rivraq.tests.release_browser_qa
+
 # Custom artifact directory and explicit browser executable when needed:
 RIVRAQ_BROWSER_EXECUTABLE=/absolute/path/to/chromium \
   python -m rivraq.tools.codex_qa --visual --require-visual \
@@ -39,7 +42,7 @@ public app. The command exits `0` only when all **required** steps pass,
 
 ## Automated coverage
 
-v0.29 production gate: 248 Python tests, 10 Node file suites, real HTTP,
+v0.29 production gate: 252 Python tests, 10 Node file suites, real HTTP,
 128 Chromium layouts and 32 axe scans; exact executed results and release
 hashes are recorded in `V029_RELEASE_GATE.md` and the delivery metadata.
 The automated accessibility scope is WCAG A/AA rule checks, not certification.
