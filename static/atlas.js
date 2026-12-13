@@ -120,7 +120,9 @@
       '<span>·</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' +
       (currentMode === "relief" ? '<span>·</span><a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn terrain</a>' : "");
     $("map-scale").hidden = true; map.resize();
-    health("online", `${provider()} · detailed map connected`, `MapLibre v5.21.1 runs locally. Place names and streets are OSM vector tiles from ${providerDomain()}. Evidence stays local.`);
+    const center=map.getCenter();
+    window.RivraqDashboard?.showMapCenter(center.lat,center.lng,map.getZoom());
+    health("online", `${provider()} · detailed map connected`, `MapLibre v5.24.1 runs locally. Place names and streets are OSM vector tiles from ${providerDomain()}. Evidence stays local.`);
     note(currentMode === "relief" ? "Real terrain elevation. This shading is not earthquake depth, shaking, risk or uncertainty." :
       `Real street and place labels from ${provider()}. Only the viewed tile area is requested from the map provider.`);
   }
@@ -229,7 +231,7 @@
     try {
       const focus=catalogCursor || last;
       rasterMap=window.L.map("leaflet-map",{zoomControl:false,preferCanvas:true,worldCopyJump:true,zoomSnap:.5,
-        attributionControl:true}).setView(focus?[focus.latitude,focus.longitude]:[26.3381,127.3433],7);
+        attributionControl:true}).setView(focus?[focus.latitude,focus.longitude]:[26.3381,127.3433],previous && !catalogCursor ? 9 : 7);
       window.L.control.scale({metric:true,imperial:false,position:"bottomleft",maxWidth:100}).addTo(rasterMap);
       rasterMap.on("moveend",()=>{
         if (!rasterMap || !ready) return;
@@ -242,6 +244,10 @@
       let loadedTiles=0, failedTiles=0;
       const revealRaster=()=>{
         if (attempt!==generation || !rasterMap) return;
+        if (failedTiles) {
+          fallback("Some map tiles failed. Showing offline Natural Earth coastlines.",true);
+          return;
+        }
         if (loadedTiles===0) return;
         clearTimeout(timer);timer=null;starting=false;ready=true;
         moveRasterMarkers();
@@ -252,18 +258,22 @@
         $("map-attribution").innerHTML='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span>·</span><span>Raster map · online, no WebGL</span>';
         $("map-scale").hidden=true;
         rasterMap.invalidateSize();
+        const center=rasterMap.getCenter();
+        window.RivraqDashboard?.showMapCenter(center.lat,center.lng,rasterMap.getZoom());
         health(failedTiles ? "error" : "online",failedTiles ? "OSM raster tiles partially loaded" : "OSM raster map connected",
           `${loadedTiles} raster tiles loaded; ${failedTiles} failed. Browser GPU is not required. OSM service is best-effort, not a guaranteed production backend.`);
         note(failedTiles ? "Some street tiles failed to load. Try moving or zooming the map, or retry another provider. Source evidence remains unchanged." :
           "Real roads and place names. Only the visible viewport is requested from OpenStreetMap; source evidence stays local.");
       };
-      rasterLayer.on("tileload",()=>{loadedTiles++;});
+      rasterLayer.on("tileload",event=>{
+        if (event.tile?.complete && event.tile.naturalWidth>0 && event.tile.naturalHeight>0) loadedTiles++;
+      });
       rasterLayer.on("load",revealRaster);
       rasterLayer.on("tileerror",()=>{
         if (attempt!==generation) return;
         failedTiles++;
         errorDetail="OpenStreetMap raster tile request failed or was blocked";
-        if (ready)health("error","OSM raster tiles partially loaded",`${loadedTiles} tile(s) loaded; ${failedTiles} failed. A detailed map may have blank regions.`);
+        if (ready) fallback("Raster tiles became unavailable. Showing offline Natural Earth coastlines.",true);
       });
       timer=setTimeout(()=>{
         if (attempt!==generation || ready) return;
@@ -289,6 +299,15 @@
       }
     } catch (error) {note(`Base map works, but terrain is unavailable: ${error.message}`);}
   }
+  function vectorFrameReady() {
+    if (!map || !map.loaded() || !map.areTilesLoaded()) return false;
+    const canvas=map.getCanvas();
+    if (!canvas.width || !canvas.height || !canvas.clientWidth || !canvas.clientHeight) return false;
+    const vector=Object.values(map.getStyle().sources).some(source=>source.type==="vector");
+    // A featureless vector viewport cannot confirm geography. Retain the
+    // deadline and fall back, including over genuinely empty ocean tiles.
+    return !vector || map.queryRenderedFeatures().length>0;
+  }
   function begin() {
     if (starting || ready || currentMode === "offline") return;
     if (!runtimeReady) {connectWhenVisible();return;}
@@ -298,6 +317,11 @@
     health("connecting",`Connecting to ${provider()}…`,`Local MapLibre renderer is ready; requesting live map style and viewport tiles from ${providerDomain()}.`);
     if (!window.maplibregl?.Map) {
       errorDetail="MapLibre renderer script missing";beginRaster("Vector renderer unavailable. Trying the bundled no-GPU raster alternative…");return;
+    }
+    // Windows WebKit can return features and a drawn framebuffer while
+    // presenting an empty layer. Do not disable WebGL on macOS/iOS Safari.
+    if (/^Win/.test(navigator.platform) && /AppleWebKit.*Version\/.*Safari\//.test(navigator.userAgent)) {
+      beginRaster("Using OpenStreetMap raster tiles for Windows WebKit display compatibility.");return;
     }
     if (window.maplibregl.supported && !window.maplibregl.supported()) {
       errorDetail="WebGL disabled or unsupported";
@@ -333,8 +357,8 @@
           note("OpenFreeMap did not finish. Automatically trying an independent OSM tile provider: VersaTiles…");
         } else beginRaster("Both vector providers timed out. Trying detailed OSM raster tiles before the offline fallback…");
       },VECTOR_TIMEOUT_MS);
-      map.once("load",()=>{
-        if (attempt!==generation || !map) return;
+      map.once("idle",()=>{
+        if (attempt!==generation || !vectorFrameReady()) return;
         clearTimeout(timer);starting=false;ready=true;
         if (last && map.getZoom()<6)map.jumpTo({center:[last.longitude,last.latitude],zoom:7.5});
         moveMarkers();moveCatalogMarker();showOnline();addRelief();
@@ -360,7 +384,7 @@
       },9000);
       map.setStyle(styles[mode]);
       map.once("style.load",()=>{if (styleAttempt===generation && map){addRelief();note("Style received. Waiting for visible map tiles and labels…");}});
-      map.once("idle",()=>{if (styleAttempt===generation && map){clearTimeout(timer);timer=null;showOnline();}});
+      map.once("idle",()=>{if (styleAttempt===generation && vectorFrameReady()){clearTimeout(timer);timer=null;showOnline();}});
     } catch(error){errorDetail=error.message;beginRaster("Style switch could not complete. Trying raster streets…");}
   }
   function setReport(record, first) {
@@ -384,7 +408,7 @@
     moveRasterMarkers();
     if(map&&ready&&last)map.flyTo({center:[last.longitude,last.latitude],zoom:7.5,
       duration:window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:650});
-    if(rasterMap&&ready&&last)rasterMap.flyTo([last.latitude,last.longitude],7,{
+    if(rasterMap&&ready&&last)rasterMap.flyTo([last.latitude,last.longitude],previous ? 9 : 7,{
       animate:!window.matchMedia("(prefers-reduced-motion: reduce)").matches,duration:.65});}
   function zoom(factor){
     if(map&&ready)map.zoomTo(Math.max(1,Math.min(18,map.getZoom()+Math.log2(factor)*2)),{

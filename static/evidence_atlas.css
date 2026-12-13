@@ -959,13 +959,13 @@ li[data-available="false"] .atlas-check {
   width: 100vw;
   height: 100vh;
 }
-.map-surface svg {
+.map-surface #geo-svg {
   width: 100%;
   height: 100%;
   display: block;
   touch-action: none;
 }
-.map-surface svg > rect {
+.map-surface #geo-svg > rect {
   fill: #dee8e4;
 }
 .land {
@@ -1531,4 +1531,40 @@ html[dir="rtl"] .atlas-eyebrow {
     border: 0;
     padding: 0;
   }
+}
+.atlas-local-comparison {margin:0 0 20px;padding:16px 0;border-block:1px solid var(--rule);}
+.atlas-local-comparison h3 {font:700 15px var(--sans);margin:0 0 8px;}
+.atlas-local-comparison svg {width:100%;height:250px;display:block;background:var(--white);border:1px solid var(--rule);direction:ltr;}
+.local-grid {stroke:#cdd6d0;stroke-width:1;}
+.local-axis-label {fill:var(--muted);font:12px var(--sans);}
+.local-pair-line {stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;}
+.local-point {fill:var(--accent);stroke:var(--white);stroke-width:2;}
+.local-point.earlier {fill:var(--white);stroke:var(--positive);}
+.local-point-label {fill:var(--white);font:700 12px var(--sans);}
+.local-point-label.earlier {fill:var(--positive);}
+.atlas-local-comparison figcaption {display:grid;gap:5px;margin-top:10px;font-size:12px;line-height:1.6;color:var(--muted);}
+.atlas-local-comparison figcaption strong {font-size:15px;color:var(--ink);}
+.atlas-map-layers {margin-bottom:10px;border-bottom:1px solid var(--rule);}
+.atlas-map-layers summary {font-size:12px;min-height:44px;align-content:center;}
+.atlas-regional-note {font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px;}
+#atlas-application .map-surface {height:250px;}
+#atlas-application:is([data-map-stage="online"],[data-map-stage="connecting"]) .map-surface {height:330px;}
+#atlas-application[data-map-stage="online"] .map-coordinate {bottom:44px;direction:ltr;}
+@media (max-width: 1199px) {
+  #maplibre-map .maplibregl-ctrl-bottom-left {bottom:52px;}
+  #atlas-application[data-map-stage="online"] #maplibre-map.is-ready ~ .map-coordinate {bottom:90px;}
+}
+#atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-findings {display:none;}
+#atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) :is(.atlas-context .atlas-file,.atlas-file-hint) {display:none;}
+#atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-result {padding-block:12px;gap:24px;}
+#atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-result h1 {font-size:26px;margin-bottom:8px;line-height:1.25;}
+#atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) #atlas-explanation {font-size:13px;margin-bottom:8px;}
+@media(max-width:760px){
+ #atlas-application .map-surface {height:230px;}
+ #atlas-application:is([data-map-stage="online"],[data-map-stage="connecting"]) .map-surface {height:310px;}
+ #atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-result h1 {font-size:22px;line-height:1.35;}
+ #atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-result-actions {margin-top:10px;}
+ #atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-masthead {padding-block:12px;}
+ #atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-main {padding-top:14px;}
+ .atlas-local-comparison {margin-bottom:14px;}
 }

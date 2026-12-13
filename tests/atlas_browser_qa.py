@@ -74,6 +74,9 @@ def matrix(base):
                 if route=='/':
                     assert metrics['title']['bottom']<900,'First answer is below opening viewport'
                     assert metrics['primary']['bottom']<900,'Primary evidence action below opening viewport'
+                if width in (390,1440) and route in ('/passport','/verify'):
+                    target='#atlas-claim' if route=='/passport' else '#atlas-verify-panel .atlas-upload'
+                    assert page.locator(target).evaluate('e=>e.getBoundingClientRect().bottom')<900,'Repeated overview pushes the primary task below opening viewport'
                 if width in (390,1440):
                     page.add_script_tag(path=str(axe))
                     scan=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})")
@@ -102,13 +105,23 @@ def map_lifecycle(base):
         page=browser.new_page(viewport={'width':1440,'height':900});requests=[]
         def synthetic_style(route):
             requests.append(route.request.url)
-            route.fulfill(content_type='application/json',body=json.dumps({'version':8,'sources':{},'layers':[{'id':'SYNTHETIC-QA-background','type':'background','paint':{'background-color':'#eeeeee'}}]}))
+            attribution='<a href="#" onclick="window.__rivraqUnsafe=true" onmouseover="window.__rivraqUnsafe=true">SYNTHETIC ATTRIBUTION PROBE</a>'
+            route.fulfill(content_type='application/json',body=json.dumps({'version':8,
+                'sources':{'SYNTHETIC-empty':{'type':'geojson','data':{'type':'FeatureCollection','features':[]},'attribution':attribution}},
+                'layers':[{'id':'SYNTHETIC-QA-background','type':'background','paint':{'background-color':'#eeeeee'}},
+                          {'id':'SYNTHETIC-QA-source','type':'circle','source':'SYNTHETIC-empty'}]}))
         page.route('https://**/*',synthetic_style)
         try:
             ready(page,base);assert not requests
             go(page,'explore');assert not requests
             page.locator('#atlas-connect').click()
             page.wait_for_function("window.RivraqAtlas.getStage()==='online'",timeout=15000)
+            probe=page.locator('.maplibregl-ctrl-attrib a').filter(has_text='SYNTHETIC ATTRIBUTION PROBE')
+            assert probe.count()==1,'Sanitizer probe must actually render'
+            assert page.evaluate('window.maplibregl.getVersion()')=='5.24.1'
+            assert probe.get_attribute('onclick') is None
+            assert probe.get_attribute('onmouseover') is None,'Adjacent unsafe attribute survived sanitizer'
+            assert page.evaluate('window.__rivraqUnsafe !== true')
             assert page.locator('#atlas-connect').get_attribute('aria-pressed')=='true'
             assert 'Disconnect' in page.locator('#atlas-connect').inner_text()
             assert page.locator('button.atlas-epicenter').inner_text()=='2'
@@ -123,7 +136,7 @@ def map_lifecycle(base):
             assert page.locator('#atlas-connect').get_attribute('aria-pressed')=='false'
             assert page.locator('#geo-svg').is_visible()
             before=page.locator('#map-coordinate').inner_text();page.locator('#zoom-in').click();assert page.locator('#map-coordinate').inner_text()!=before
-            print('PASS consent, actual rendered projection exclusivity, pause/reconnect, disconnect and offline zoom. SYNTHETIC empty style; no provider geography claimed.')
+            print('PASS adjacent unsafe attribution attributes removed, consent, projection exclusivity, marker keyboard, pause/reconnect, disconnect and offline zoom. SYNTHETIC empty style; no provider geography claimed.')
             return 0
         except Exception as e:print('FAIL map lifecycle',str(e));return 1
         finally:browser.close()
@@ -148,6 +161,12 @@ def journeys(base,online_map=False):
                         assert value in page.locator(f'#atlas-findings [data-quantity="{key}"] dd').inner_text()
                     assert page.locator('#atlas-field-ledger tbody[data-kind="estimate"] tr[data-field]').count()==4
                     assert page.locator('#atlas-field-ledger tbody[data-kind="administrative"] tr[data-field="evaluation-status"]').count()==1
+                    assert page.locator('#atlas-local-svg .local-point').count()==2
+                    chart=page.locator('#atlas-local-svg').evaluate("e=>({scale:Number(e.dataset.pixelsPerKm),points:[...e.querySelectorAll('.local-point')].map(p=>({cx:Number(p.getAttribute('cx')),cy:Number(p.getAttribute('cy')),east:Number(p.dataset.eastKm),north:Number(p.dataset.northKm)}))})")
+                    ca,cb=chart['points']
+                    assert abs((cb['cx']-ca['cx'])/chart['scale']-(cb['east']-ca['east']))<1e-8
+                    assert abs((ca['cy']-cb['cy'])/chart['scale']-(cb['north']-ca['north']))<1e-8
+                    tasks.append({'task':'local-geographic-scale','observed':'uniform projected pixels/km, exact coordinate-derived point positions; regional context separately scaled','pass':True})
                     tasks.append({'task':'quantified-scientific-meaning','observed':'5.911 km WGS84 separation, +2.578 km depth, +0.694 s origin time; evaluation status separate','pass':True})
                     page.screenshot(path=str(out/(name+'-answer.png')),full_page=True)
                     initial=page.evaluate('window.RivraqEvidenceAtlas.getContext()')
@@ -155,6 +174,7 @@ def journeys(base,online_map=False):
                     page.wait_for_function('window.RivraqEvidenceAtlas.getContext().selectedIndex===0 && !window.RivraqEvidenceAtlas.getContext().loading')
                     assert page.locator('.atlas-version').first.evaluate('e=>e===document.activeElement')
                     assert page.locator('#atlas-findings').is_hidden()
+                    assert page.locator('#atlas-local-svg').count()==0
                     assert 'Nothing invented' in page.locator('#atlas-title').inner_text() if lang=='en' else 'لا نفترض' in page.locator('#atlas-title').inner_text()
                     page.locator('.atlas-version').nth(1).click();page.wait_for_function('window.RivraqEvidenceAtlas.getContext().selectedIndex===1 && !window.RivraqEvidenceAtlas.getContext().loading')
                     tasks.append({'task':'switch-versions','observed':'first included withheld, later supported; keyboard focus restored','pass':True})
@@ -200,6 +220,19 @@ def journeys(base,online_map=False):
                     assert page.locator('#atlas-frontier li strong').inner_text() in ('Missing','ناقص')
                     page.screenshot(path=str(out/(name+'-method-SYNTHETIC.png')),full_page=True)
                     tasks.append({'task':'method-change-withholding','observed':'SYNTHETIC mww→mb with numeric magnitude change withheld','pass':True})
+                    if width==390:
+                        for kind,coords in (('coincident',[(180,10),(-180,10)]),('antimeridian',[(179.99,0),(-179.99,0)])):
+                            doc=json.loads(synthetic())
+                            for product,(lon,lat) in zip(doc['properties']['products']['origin'],coords):product['properties'].update(latitude=str(lat),longitude=str(lon))
+                            doc['geometry']['coordinates']=[*coords[-1],10]
+                            raw=json.dumps(doc).encode();expected_hash=hashlib.sha256(raw).hexdigest()
+                            go(page,'explore');page.locator('#atlas-source-file').set_input_files({'name':'SYNTHETIC-'+kind+'.geojson','mimeType':'application/json','buffer':raw})
+                            page.wait_for_function('(h)=>window.RivraqEvidenceAtlas.getContext().sourceHash===h && !window.RivraqEvidenceAtlas.getContext().loading',arg=expected_hash)
+                            assert page.locator('#atlas-local-svg .local-point').count()==(1 if kind=='coincident' else 2)
+                            if kind=='coincident':assert page.locator('#atlas-local-svg').get_attribute('data-coincident')=='true'
+                            else:assert abs(float(page.locator('#atlas-local-svg .local-point.selected').get_attribute('data-east-km'))-2.22638981586)<1e-8
+                            page.screenshot(path=str(out/(name+'-'+kind+'-SYNTHETIC.png')),full_page=True)
+                        tasks.append({'task':'geographic-edge-cases','observed':'SYNTHETIC coincident points remain one marker; antimeridian uses 2.226 km short WGS84 path','pass':True})
                     # Fail a new source read; never leave the last claim/export active.
                     page.route('**/api/atlas/*',lambda r:r.fulfill(status=503,content_type='application/json',body=json.dumps({'detail':'SYNTHETIC QA: unavailable source'})))
                     page.locator('#atlas-case').select_option('curated:us6000ue3p')
@@ -246,6 +279,7 @@ def journeys(base,online_map=False):
                 page=fallback.new_page(viewport={'width':390,'height':900});page.route('https://**/*',lambda r:r.abort())
                 try:
                     ready(page,base,language=lang);assert page.locator('#geo-svg').is_visible()
+                    page.locator('#atlas-map-layers').evaluate('e=>e.open=true')
                     page.locator('#view-raster').click()
                     page.wait_for_function("window.RivraqAtlas.getStage()==='error'",timeout=15000)
                     assert page.locator('#geo-svg').is_visible()
@@ -261,6 +295,7 @@ def journeys(base,online_map=False):
                 route.continue_() if host in {'tiles.openfreemap.org','tiles.versatiles.org','tiles.mapterhorn.com'} or host.endswith('.tile.openstreetmap.org') else route.abort()
             page.route('https://**/*',allow)
             page.on('response',lambda r:responses.append({'url':r.url,'status':r.status,'content_type':r.headers.get('content-type','')}) if r.url.startswith('https://') else None)
+            phase='actual-online-vector-map'
             try:
                 ready(page,base);assert not responses
                 page.locator('#atlas-connect').click();page.wait_for_function("['online','error'].includes(window.RivraqAtlas.getStage())",timeout=35000)
@@ -271,12 +306,15 @@ def journeys(base,online_map=False):
                 tiles=[r for r in responses if r['status']==200 and ('protobuf' in r['content_type'] or 'mapbox-vector' in r['content_type'] or '.pbf' in r['url'] or '/tiles/' in r['url'])]
                 assert tiles,'No successful vector tile response observed'
                 results.append({'name':'actual-online-vector-map','status':'PASS','responses':responses,'vector_tiles_observed':len(tiles),'scope':'one normal viewport; no source acquisition'})
-                page.locator('#view-offline').click();assert page.locator('#geo-svg').is_visible()
+                phase='continue-offline'
+                page.locator('#atlas-connect').click();assert page.locator('#geo-svg').is_visible()
                 results.append({'name':'continue-offline','status':'PASS'})
-            except Exception as e:results.append({'name':'actual-online-vector-map','status':'BLOCKED','error':str(e),'responses':responses})
+            except Exception as e:
+                provider_unavailable=phase=='actual-online-vector-map' and page.evaluate("window.RivraqAtlas?.getStage()")=='error'
+                results.append({'name':phase,'status':'BLOCKED' if provider_unavailable else 'FAIL','error':str(e),'responses':responses})
             finally:page.close()
         browser.close()
     report={'schema':'rivraq-v029-product-journeys-v1','results':results,'independent_scientific_validation':'NOT TESTED','physical_devices':'NOT TESTED'}
     (out/'INTERACTIONS.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     for r in results:print(r['status'],r['name'],r.get('error','')[:220],flush=True)
-    return int(any(r['status']=='FAIL' for r in results))
+    return 1 if any(r['status']=='FAIL' for r in results) else 2 if any(r['status']=='BLOCKED' for r in results) else 0

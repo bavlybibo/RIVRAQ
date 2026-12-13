@@ -29,7 +29,7 @@
       "A revision to a published estimate is not physical earthquake movement. Statistical significance and publisher signing remain unverified.",
       "تعديل التقدير المنشور لا يعني حركة فعلية للزلزال. لم تثبت الدلالة الإحصائية أو هوية الناشر بتوقيع رقمي.",
     ],
-    map_title: ["Place the record in context", "السجل في سياقه الجغرافي"],
+    map_title: ["Compare the reported locations", "قارن المواقع المُبلَّغ عنها"],
     map_consent: [
       "Detailed map: connect to external providers",
       "خريطة تفصيلية: الاتصال بمزوّدي الخرائط",
@@ -211,6 +211,17 @@
   const mapKey = el("div", "atlas-map-key");
   mapKey.id = "atlas-map-key";
   $("atlas-map-scope").before(mapKey);
+  const localHost = el("figure", "atlas-local-comparison");
+  localHost.id = "atlas-local-comparison";
+  document.querySelector(".atlas-map-consent").before(localHost);
+  const layers = mapCard.querySelector(".map-view-options");
+  const layerDetails = el("details", "atlas-map-layers");
+  layerDetails.id = "atlas-map-layers";
+  const layerSummary = el("summary");
+  layers.replaceWith(layerDetails);
+  layerDetails.append(layerSummary, layers);
+  const regionalNote=el("p","atlas-regional-note");
+  mapCard.after(regionalNote);
   const routeHeading = el("p", "atlas-view-heading atlas-sr-only");
   routeHeading.id = "atlas-view-heading";
   routeHeading.tabIndex = -1;
@@ -297,6 +308,7 @@
       "atlas-source-metadata",
       "atlas-findings",
       "atlas-map-key",
+      "atlas-local-comparison",
     ])
       $(id).replaceChildren();
     $("atlas-raw").removeAttribute("href");
@@ -421,6 +433,51 @@
           ? "سياق جغرافي من إحداثيات ملخص الحدث الحالي؛ ليس موقعًا من إصدار المنتج المختار."
           : "Context from the current event-summary geometry; not a location from the selected product version.",
     );
+  }
+  function renderLocalComparison() {
+    localHost.replaceChildren();
+    if (!trace) return;
+    const title=el("h3","",ar()?"مقارنة محلية · مقياس مستقل":"Local comparison · separate scale");
+    title.id="atlas-local-title";
+    localHost.append(title);
+    const view=trace.local_comparison;
+    if (view?.status!=="AVAILABLE") {
+      localHost.append(el("p","atlas-caption",ar()?"المقارنة المحلية غير متاحة: يلزم زوج إحداثيات origin صالح ودعم WGS84؛ لا نفترض نقاطًا مفقودة.":"Local comparison unavailable: two valid origin points and WGS84 support are required; missing points are not invented."));
+      return;
+    }
+    const w=Math.max(280,Math.round(localHost.getBoundingClientRect().width)||420),h=250;
+    const a=view.earlier,b=view.selected;
+    const spanX=Math.max(Math.abs(b.east_km),view.coincident?1:0.001),spanY=Math.max(Math.abs(b.north_km),view.coincident?1:0.001);
+    const scale=Math.min((w-100)/spanX,(h-90)/spanY)*0.78;
+    const centerX=b.east_km/2,centerY=b.north_km/2;
+    const xy=p=>[w/2+(p.east_km-centerX)*scale,h/2-(p.north_km-centerY)*scale];
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.id="atlas-local-svg";svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.setAttribute("role","img");
+    svg.setAttribute("aria-labelledby","atlas-local-title atlas-local-description");
+    svg.dataset.pixelsPerKm=scale;svg.dataset.coincident=String(view.coincident);
+    const shape=(name,attributes={},content)=>{const n=document.createElementNS(svg.namespaceURI,name);for(const [k,v] of Object.entries(attributes))n.setAttribute(k,String(v));if(content!==undefined)n.textContent=content;svg.append(n);return n;};
+    const range=Math.max(spanX,spanY),rawStep=range/3,power=10**Math.floor(Math.log10(rawStep)),step=[1,2,5,10].find(v=>v*power>=rawStep)*power;
+    const xMin=centerX-(w/2-30)/scale,xMax=centerX+(w/2-30)/scale;
+    const yMin=centerY-(h/2-30)/scale,yMax=centerY+(h/2-30)/scale;
+    const fmt=n=>Number(n.toPrecision(5)).toString();
+    for(let x=Math.ceil(xMin/step)*step;x<=xMax+step*1e-6;x+=step){const px=xy({east_km:x,north_km:0})[0];shape("line",{x1:px,y1:22,x2:px,y2:h-28,class:"local-grid"});shape("text",{x:px,y:h-9,"text-anchor":"middle",class:"local-axis-label"},fmt(x));}
+    for(let y=Math.ceil(yMin/step)*step;y<=yMax+step*1e-6;y+=step){const py=xy({east_km:0,north_km:y})[1];shape("line",{x1:34,y1:py,x2:w-20,y2:py,class:"local-grid"});shape("text",{x:28,y:py+4,"text-anchor":"end",class:"local-axis-label"},fmt(y));}
+    shape("text",{x:w-12,y:h-9,"text-anchor":"end",class:"local-axis-label"},ar()?"شرق · كم":"E · km");
+    shape("text",{x:12,y:15,class:"local-axis-label"},ar()?"شمال · كم":"N · km");
+    const first=xy(a),last=xy(b);
+    if(!view.coincident)shape("line",{x1:first[0],y1:first[1],x2:last[0],y2:last[1],class:"local-pair-line"});
+    const points=view.coincident?[[a,first,`${trace.selected_index}=${trace.selected_index+1}`,"coincident"]]:[[a,first,String(trace.selected_index),"earlier"],[b,last,String(trace.selected_index+1),"selected"]];
+    for(const [point,pos,index,kind] of points){
+      const circle=shape("circle",{cx:pos[0],cy:pos[1],r:kind==="coincident"?18:12,class:"local-point "+kind});
+      circle.dataset.eastKm=point.east_km;circle.dataset.northKm=point.north_km;circle.dataset.version=index;
+      shape("text",{x:pos[0],y:pos[1]+4,"text-anchor":"middle",class:"local-point-label "+kind},index);
+    }
+    localHost.append(svg);
+    const caption=el("figcaption");caption.id="atlas-local-description";
+    caption.append(el("strong","",view.coincident?(ar()?"إحداثيات متطابقة · نقطة واحدة":"Coincident coordinates · one point"):`${view.distance_km.toFixed(3)} ${ar()?"كم بين التقديرين":"km between estimates"}`));
+    caption.append(el("span","",ar()?"WGS84، إسقاط سمتي متساوي المسافات مركزه النقطة الأقدم. مقياس واحد للمحورين؛ لا تفاصيل جغرافية مفترضة.":"WGS84 azimuthal equidistant, centered on the earlier point. Equal axis scale; no invented basemap detail."));
+    caption.append(el("span","",ar()?"الخط يصل تقديرين، لا مسار حركة. الدلالة الإحصائية محجوبة؛ دقة الأرقام ليست دقة الموقع.":"The line joins estimates, not a movement path. Significance is withheld; decimal precision is not location accuracy."));
+    localHost.append(caption);
   }
   function renderResult() {
     const claim = trace.passport.claims.find(
@@ -865,6 +922,10 @@
     window.RivraqAtlas?.renderLanguage?.();
     syncMapConnection();
     if (trace && mapLanguage !== document.documentElement.lang) renderMapPoint();
+    renderLocalComparison();
+    layerSummary.textContent=ar()?"طبقات الخريطة والخيارات المتقدمة":"Map layers & advanced options";
+    regionalNote.textContent=ar()?"سياق إقليمي بمقياس مختلف؛ قد تتداخل النقاط. خطوط الإرشاد تُزيح التسميات فقط، لا الإحداثيات.":"Regional context uses a different scale; points may overlap. Leader lines offset labels only, never coordinates.";
+    $("map-surface").setAttribute("aria-label",ar()?"سياق جغرافي إقليمي بمقياس مختلف عن المقارنة المحلية":"Regional geographic context at a different scale from the local comparison");
     if (pane === "research") renderResearch();
   }
   function routeChanged() {
@@ -1127,6 +1188,7 @@
   });
   function syncMapConnection() {
     const active = ["online","connecting"].includes(window.RivraqAtlas?.getStage());
+    host.dataset.mapStage=window.RivraqAtlas?.getStage() || "offline";
     $("atlas-connect").setAttribute("aria-pressed",String(active));
     $("atlas-connect").textContent=active?(ar()?"قطع الاتصال · خريطة دون إنترنت":"Disconnect · use offline map"):tr(labels.map_consent);
   }
@@ -1297,6 +1359,7 @@
     attributeFilter: ["lang"],
   });
   window.addEventListener("resize", () => {
+    renderLocalComparison();
     if (mapVisible()) window.RivraqAtlas?.begin?.();
     else window.RivraqAtlas?.pause?.();
     window.RivraqAtlas?.resize?.();

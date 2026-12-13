@@ -41,7 +41,9 @@ async function main() {
   assert.match(observed.tileTemplate,/tile\.openstreetmap\.org/);
   assert.equal(document.getElementById("view-raster").getAttribute("aria-pressed"),"true");
   assert.equal(window.RivraqAtlas.getStage(),"connecting");
-  tileHandler();loadHandler();
+  tileHandler({tile:{complete:true,naturalWidth:0,naturalHeight:0}});loadHandler();
+  assert.equal(window.RivraqAtlas.getStage(),"connecting","Undecoded tiles must not claim a visible map");
+  tileHandler({tile:{complete:true,naturalWidth:256,naturalHeight:256}});loadHandler();
   assert.equal(window.RivraqAtlas.getStage(),"online");
   assert.equal(document.getElementById("leaflet-map").classList.contains("is-ready"),true);
   assert.equal(document.getElementById("geo-svg").hasAttribute('hidden'),true);

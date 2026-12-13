@@ -1,0 +1,18 @@
+{
+  "package": "maplibre-gl",
+  "version": "5.24.1",
+  "license": "BSD-3-Clause",
+  "registry": "https://registry.npmjs.org/maplibre-gl/5.24.1",
+  "tarball": "https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-5.24.1.tgz",
+  "retrieved_utc": "2026-12-13T18:37:46.906754+00:00",
+  "registry_integrity": "sha512-HyiYBwtsbk3L1n1EPLJHWqdoyMiF80n7tEYXFZyu2m1TjvaNx6KMLiFeDdmszt1/mq2zvsR1TJuX/NMu5BonXQ==",
+  "sha512_integrity_verified": true,
+  "tarball_sha256": "b84d7fdf7fba5922fd3fff9a92733936c7a03b99165afc6c84f41c311bdbfa9d",
+  "files": {
+    "maplibre-gl.js": "a9c9e2aa36d4d5b63b131f27c1272f1a28883eeecc0eddd1e0dbfae4033bc7c9",
+    "maplibre-gl.css": "ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732",
+    "LICENSE.txt": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2"
+  },
+  "reason": "Patch adjacent unsafe attribution attribute sanitizer: GHSA-jrc7-96c5-q579 / CVE-2026-85061. Same-major UMD distribution; no install scripts executed.",
+  "limits": "Local package-byte integrity does not independently authenticate developer identity or prove exhaustive bundled-transitive security. Full original metadata and tarball retained in local QA."
+}

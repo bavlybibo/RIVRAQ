@@ -196,7 +196,7 @@ function renderMap() {
     drawPoint(latest);
   }
   if (state.catalogPreview) drawCatalogPoint(state.catalogPreview);
-  setText("map-coordinate", `${fmt(Math.abs(state.centerLat), 3)}° ${state.centerLat >= 0 ? "N" : "S"} · ${fmt(Math.abs(state.centerLon), 3)}° ${state.centerLon >= 0 ? "E" : "W"} · Zoom ${fmt(state.zoom, 1)}×`);
+  if (!window.RivraqAtlas?.isDetailed?.()) setText("map-coordinate", `${fmt(Math.abs(state.centerLat), 3)}° ${state.centerLat >= 0 ? "N" : "S"} · ${fmt(Math.abs(state.centerLon), 3)}° ${state.centerLon >= 0 ? "E" : "W"} · Zoom ${fmt(state.zoom, 1)}×`);
   const rect = $("geo-svg").getBoundingClientRect();
   const cssScale = Math.max(.001, Math.min(rect.width/WIDTH, rect.height/HEIGHT));
   setText("map-scale", `≈ ${fmt(111.32 * 100 / (pixelsPerDegree() * cssScale), 1)} km per 100 screen px (spherical guide)`);

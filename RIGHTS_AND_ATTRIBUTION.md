@@ -8,7 +8,7 @@ The RIVRAQ team's **original application code** does not yet have an explicitly 
 
 | Component | Provenance | Reuse terms / limitations |
 |---|---|---|
-| MapLibre GL JS | Bundled `static/vendor/maplibre/` | See bundled `LICENSE.txt`, retain copyright notice. |
+| MapLibre GL JS 5.24.1 | Bundled `static/vendor/maplibre/` | BSD-3-Clause; retain bundled `LICENSE.txt`. Exact package integrity and asset hashes: `SOURCE.json`. |
 | Leaflet | Bundled `static/vendor/leaflet/` | See bundled `LICENSE.txt`, retain copyright notice. |
 | Natural Earth 1:50m land | `data/ne_50m_land_source.zip`; simplified GeoJSON derived mechanically | Public domain; upstream and SHA-256 recorded in `static/data/SOURCE.md`; 1:50m is **not** high-resolution terrain or earthquake shaking. |
 | USGS earthquake source responses | Five exact saved public source bodies in `data/` | FDSN/event/feed URL and SHA-256 recorded in `data/README.md`. Original HTTP headers not retained; local files **are not** publisher-signed. Attribute USGS and respective contributing networks. |

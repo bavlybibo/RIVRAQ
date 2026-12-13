@@ -5,6 +5,8 @@ remote tile uptime or successful browser GPU initialization.
 """
 
 from pathlib import Path
+import hashlib
+import json
 import unittest
 
 
@@ -31,7 +33,12 @@ class MapRendererPackagingTests(unittest.TestCase):
     def test_bundled_umd_maplibre_engine_and_license(self):
         bundle = STATIC / "vendor" / "maplibre" / "maplibre-gl.js"
         self.assertGreater(bundle.stat().st_size, 600_000)
-        self.assertIn("5.21.1", bundle.read_text(encoding="utf-8")[:2000])
+        self.assertIn("5.24.1", bundle.read_text(encoding="utf-8")[:2000])
+        receipt=json.loads((bundle.parent/"SOURCE.json").read_bytes())
+        self.assertEqual(receipt["version"],"5.24.1")
+        self.assertEqual(set(receipt["files"]),{"maplibre-gl.js","maplibre-gl.css","LICENSE.txt"})
+        for name,expected in receipt["files"].items():
+            self.assertEqual(hashlib.sha256((bundle.parent/name).read_bytes()).hexdigest(),expected)
         self.assertTrue((STATIC / "vendor" / "maplibre" / "maplibre-gl.css").is_file())
         self.assertTrue((STATIC / "vendor" / "maplibre" / "LICENSE.txt").is_file())
 
