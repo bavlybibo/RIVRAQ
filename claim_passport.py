@@ -64,9 +64,11 @@ def _claim(identifier: str, title: str, verdict: str, explanation: str,
 def make_passport(raw: bytes, source_url: str, captured_at: str, provenance: str,
                   source: str, product_type: str, code: str, update_millis: int,
                   *, capture_headers: dict[str, str] | None = None,
-                  version: int = 2) -> dict:
+                  version: int = 2, _parsed_report: dict | None = None) -> dict:
     """Build one source-bound result from a *specific* selected product version."""
-    report = parse_comcat_archive(raw, source_url, captured_at, provenance)
+    # Internal reuse for a bounded all-version replay. Public callers still
+    # parse exact bytes; no signed field or canonical schema changes.
+    report = _parsed_report if _parsed_report is not None else parse_comcat_archive(raw, source_url, captured_at, provenance)
     if not all(isinstance(value, str) and value for value in (source, product_type, code)):
         raise EvidenceError("Product source, type and code are required")
     if isinstance(update_millis, bool) or not isinstance(update_millis, int):

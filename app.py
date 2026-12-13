@@ -28,6 +28,7 @@ from rivraq.data_quality import audit_feed, catalog_feed
 from rivraq.evidence_corpus import CAPTURE_CLOCKS, _pinned_bytes, corpus_inventory, evaluate_reference
 from rivraq.history import available_events, history_info, load_snapshots, store_snapshot
 from rivraq.provenance import evidence_receipt
+from rivraq.evidence_atlas import atlas_trace
 from rivraq.science import EvidenceError, MAX_RAW_BYTES, Snapshot, make_fixture, parse_event, report_for
 
 
@@ -376,6 +377,51 @@ def inspect_claim_passport(event_id: str, source: str, product_type: str,
     _, passport = _selected_product_passport(event_id, view, source, product_type, code, update_millis,
                                              passport_version)
     return passport
+
+
+@app.get("/api/atlas/{event_id}")
+def inspect_evidence_atlas(event_id: str, source: str, product_type: str,
+                           code: str, update_millis: int, view: str = 'latest') -> dict:
+    if view not in {'latest', 'curated'}:
+        raise HTTPException(422, detail='Unknown source view')
+    raw, url, clock, provenance, headers = _comcat_archived_bytes(event_id, curated=view == 'curated')
+    try:
+        return atlas_trace(raw, url, clock, provenance, source, product_type, code, update_millis, headers)
+    except EvidenceError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+
+
+async def atlas_uploaded_bytes(request: Request) -> bytes:
+    return await read_bounded(request, MAX_COMCAT_BYTES, 'Local source file')
+
+
+@app.post('/api/atlas-file')
+def inspect_local_atlas(raw: bytes = Depends(atlas_uploaded_bytes), source: str | None = None,
+                        product_type: str | None = None, code: str | None = None,
+                        update_millis: int | None = None, bundle: bool = False):
+    # Local file bytes are never inserted into the official capture store.
+    # The expected query is context derived from the ID, not proof of origin.
+    try:
+        doc = json.loads(raw)
+        identifier = doc.get('id') if isinstance(doc, dict) else None
+        if not isinstance(identifier, str) or not EVENT_ID_RE.fullmatch(identifier):
+            raise EvidenceError('A valid GeoJSON event identifier is required')
+        url = official_query(identifier)
+        clock = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
+        history = parse_comcat_archive(raw, url, clock, 'user-provided')
+        if not history['chains']:
+            raise EvidenceError('No inspectable products. Use the legacy whole-event importer for a file without products.')
+        chain = next((c for c in history['chains'] if (c['source'], c['type'], c['code']) == (source, product_type, code)), None) if source is not None else history['chains'][0]
+        if chain is None:
+            raise EvidenceError('Selected product is absent from this local file')
+        selected = update_millis if update_millis is not None else chain['versions'][-1]['update_millis']
+        trace = atlas_trace(raw, url, clock, 'user-provided', chain['source'], chain['type'], chain['code'], selected)
+        if bundle:
+            return Response(make_signed_bundle(raw, trace['passport']), media_type='application/zip',
+                            headers={'Content-Disposition': f'attachment; filename="rivraq-{identifier}-LOCAL-FILE-passport.zip"', 'Cache-Control': 'no-store'})
+        return {'history': history, 'trace': trace, 'scope': 'USER-PROVIDED FILE; publisher origin not authenticated; not persisted as an official capture'}
+    except (EvidenceError, ValueError, UnicodeError, RecursionError) as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
 
 
 @app.post("/api/passport/verify")
