@@ -153,10 +153,14 @@ function drawPoint(record, earlier = false) {
     "stroke-opacity": earlier ? .95 : .5});
   const dot = el("circle", {cx: x, cy: y, r: earlier ? 5 : 7,
     fill: earlier ? "none" : "#baaaf4", stroke: earlier ? "#efca9e" : "#ffffff", "stroke-width": 2});
-  group.append(outer, dot);
+  if(document.documentElement.hasAttribute('data-evidence-atlas')) {
+    dot.setAttribute('fill',earlier?'#246356':'#a5401d');dot.setAttribute('stroke','#fffdf8');
+    group.append(dot);
+  } else group.append(outer, dot);
   if (!earlier) {
     const label = el("text", {x: x + 13, y: y - 20, fill: "#f5f2ee", "font-size": 12, "font-weight": 790});
-    label.textContent = "EPICENTER";
+    label.textContent = document.documentElement.hasAttribute('data-evidence-atlas') ? (document.documentElement.lang==='ar'?'نقطة المصدر':'SOURCE POINT') : "EPICENTER";
+    if(document.documentElement.hasAttribute('data-evidence-atlas'))label.setAttribute('fill','#182c31');
     group.append(label);
   }
 }
@@ -174,7 +178,7 @@ function renderMap() {
   drawGrid(); drawLand();
   $("map-points").replaceChildren();
   $("map-catalog-points").replaceChildren();
-  const snaps = state.report?.snapshots;
+  const snaps = state.atlasRecords || state.report?.snapshots;
   if (snaps?.length) {
     const first = snaps[0], latest = snaps[snaps.length - 1];
     if (snaps.length > 1 && (first.latitude !== latest.latitude || first.longitude !== latest.longitude)) drawPoint(first, true);
@@ -192,6 +196,13 @@ function renderMap() {
   heroPoints.replaceChildren(...Array.from($("map-points").children, (part) => part.tagName.toLowerCase() === "circle" ? part.cloneNode(true) : null).filter(Boolean));
 }
 window.RivraqDashboard = {
+  setAtlasRecords(records) {
+    state.atlasRecords=records;
+    if(records?.length){const latest=records[records.length-1];state.centerLat=latest.latitude;state.centerLon=latest.longitude;state.zoom=1.8;}
+    state.catalogPreview=null;
+    renderMap();
+    window.RivraqAtlas?.setReport(records?.at(-1)||null,records?.length>1?records[0]:null);
+  },
   refreshFallback: renderMap,
   focusCatalogEvent(event) {
     if (!event || !Number.isFinite(event.latitude) || !Number.isFinite(event.longitude)) return;
@@ -215,8 +226,9 @@ window.RivraqDashboard = {
   }
 };
 function recenterMap() {
-  if (!state.report) return;
-  const last = state.report.snapshots[state.report.snapshots.length - 1];
+  const records = state.atlasRecords || state.report?.snapshots;
+  if (!records?.length) return;
+  const last = records[records.length - 1];
   state.catalogPreview=null;$("catalog-map-alert").hidden=true;
   state.centerLat = last.latitude; state.centerLon = last.longitude; state.zoom = 1.6;
   renderMap();
@@ -332,7 +344,7 @@ function renderEndpointMagnitudes(first, latest, diff, gates) {
   setText("previous-mag", first.magnitude === null ? "Unknown" : `${fmt(first.magnitude, 2)} ${first.mag_type || ""}`);
   setText("current-mag", latest.magnitude === null ? "Unknown" : `${fmt(latest.magnitude, 2)} ${latest.mag_type || ""}`);
   setText("magnitude-delta", !comparable || !Number.isFinite(diff.magnitude_delta) ? "Withheld" : `${diff.magnitude_delta > 0 ? "+" : ""}${fmt(diff.magnitude_delta, 3)}`);
-  setText("energy-ratio", !comparable || !Number.isFinite(diff.approx_energy_ratio) || !gates.energy_estimate_ratio_informative?.admissible ? "Withheld" : `${fmt(diff.approx_energy_ratio, 3)}× approx.`);
+  setText("energy-ratio", !comparable || !Number.isFinite(diff.approx_energy_ratio) || !gates.energy_estimate_ratio_informative?.admissible ? "Withheld" : `${fmt(diff.approx_energy_ratio, 3)}× moment estimate`);
 }
 
 function renderReport(report, sourceMessage = "") {
@@ -465,12 +477,12 @@ function renderReport(report, sourceMessage = "") {
   setText("scientific-warnings", warnings.join(" "));
   const gateNames = {
     real_source_revision_observed: "Publisher record update observed (not necessarily a changed measurement)",
-    approximate_energy_ratio: "Approximate energy ratio can be calculated",
+    approximate_energy_ratio: "Seismic moment estimate ratio can be calculated (legacy field name)",
     statistically_significant_relocation: "Position shift is statistically significant",
     cryptographically_authenticated_upstream: "Publisher origin is cryptographically attested",
     publisher_record_update_observed: "Same-source official publisher update observed",
     measured_estimate_change_observed: "Primary scientific estimate changed within a qualified update",
-    energy_estimate_ratio_informative: "Compatible moment-magnitude energy approximation is informative"
+    energy_estimate_ratio_informative: "Compatible moment-magnitude estimates imply a moment ratio, not observed radiated energy"
   };
   const gates = $("claim-gates");
   gates.replaceChildren();
@@ -486,7 +498,7 @@ function renderReport(report, sourceMessage = "") {
     body.append(title, explanation); row.append(badge, body); gates.append(row);
   }
   recenterMap();
-  window.RivraqAtlas?.setReport(latest, report.snapshots.length > 1 ? first : null);
+  if(!state.atlasRecords)window.RivraqAtlas?.setReport(latest, report.snapshots.length > 1 ? first : null);
   notice(sourceMessage || (localArchive ? "REAL RECORD READY · Captured official-source bytes, one view; source authenticity not cryptographically attested." : synthetic ? "SIMULATION READY · Two fictional versions, explicitly labelled." : "Source record loaded; inspect the provenance below."));
   // Human Experience shows the *same* evaluated report in plain language.
   // Translation is display-only; no scientific gate is recalculated here.

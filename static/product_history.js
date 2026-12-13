@@ -449,6 +449,7 @@
     // Claim gates are calculated on the backend from the retained original
     // response, not reverse-inferred from whichever DOM values happen to show.
     loadPassport();
+    document.dispatchEvent(new CustomEvent('rivraq:product-selection'));
   }
   function renderReport(report, selectedCaseKey) {
     state.report=report;state.selectedCaseKey=selectedCaseKey;
@@ -475,7 +476,7 @@
     try{
       const report=await fetchJSON(`/api/comcat/case/${encodeURIComponent(eventId)}${item.is_local?'':'?view=curated'}`);
       if(epoch===state.epoch)renderReport(report,sourceKey);
-    }catch(error){if(epoch===state.epoch)message(error.message,true);}
+    }catch(error){if(epoch===state.epoch){message(error.message,true);document.dispatchEvent(new CustomEvent('rivraq:product-error',{detail:error.message}));}}
   }
   async function loadCases() {
     try {
@@ -484,7 +485,7 @@
       renderCaseCards();
       if(state.cases.length)await loadCase(state.cases[0]);
       else message('No real-source cases are packaged with this installation. Fetch a USGS event to start.',true);
-    }catch(error){message(error.message,true);}
+    }catch(error){message(error.message,true);document.dispatchEvent(new CustomEvent('rivraq:product-error',{detail:error.message}));}
   }
   $('version-fetch').addEventListener('click',async()=>{
     const eventId=$('version-event-id').value.trim();
@@ -527,5 +528,12 @@
     }catch(error){status.textContent=`VERIFICATION REJECTED · ${error.message}`;}
     finally{event.target.value='';}
   });
+  window.RivraqProductHistory={
+    reload:loadCases,
+    context:()=>({...state}),
+    selectCase(eventId,isLocal=false){const item=state.cases.find(c=>c.event_id===eventId&&Boolean(c.is_local)===isLocal);if(item)return loadCase(item);},
+    selectChain(index){if(!state.report?.chains[index])return;state.chosenChain=index;state.selectedVersion=null;renderChains();renderInspector();},
+    selectVersion(index){if(!state.report?.chains[state.chosenChain]?.versions[index])return;state.selectedVersion=index;renderInspector();}
+  };
   loadCases();
 })();

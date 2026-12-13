@@ -11,16 +11,19 @@
     alternate: "https://tiles.versatiles.org/assets/styles/colorful/style.json"
   };
   const terrain = "https://tiles.mapterhorn.com/tilejson.json";
-  let map = null, currentMode = "atlas", ready = false, starting = false;
+  let map = null, currentMode = document.documentElement.hasAttribute('data-evidence-atlas') ? "offline" : "atlas", ready = false, starting = false;
   let last = null, previous = null, marker = null, previousMarker = null;
   let catalogCursor = null, catalogMarker = null;
   let rasterMap = null, rasterLayer = null;
   let rasterMarker = null, rasterPreviousMarker = null, rasterCatalogMarker = null;
   let timer = null, errorDetail = "", stage = "waiting", generation = 0, alternateAttempted = false;
   let runtimePromise = null, runtimeReady = Boolean(window.maplibregl?.Map && window.L?.map);
+  let lastNote='', lastLabel='', lastDetail='';
+  const arabic=()=>document.documentElement.lang==='ar';
   const VECTOR_TIMEOUT_MS = 7000, RASTER_TIMEOUT_MS = 9000;
   const provider = () => currentMode === "alternate" ? "VersaTiles" : "OpenFreeMap";
   const providerDomain = () => currentMode === "alternate" ? "tiles.versatiles.org" : "tiles.openfreemap.org";
+  const visible = () => window.RivraqEvidenceAtlas ? window.RivraqEvidenceAtlas.mapVisible() : document.body?.dataset.page === "explore";
 
   function loadLocalScript(file) {
     return new Promise((resolve,reject)=>{
@@ -41,7 +44,7 @@
     return runtimePromise;
   }
   function connectWhenVisible() {
-    if (document.body?.dataset.page!=="explore" || currentMode==="offline") return;
+    if (!visible() || currentMode==="offline") return;
     if (runtimeReady) {
       if (currentMode==="raster") beginRaster();else begin();
       return;
@@ -49,21 +52,31 @@
     health("connecting","Preparing the local map engine…","No third-party map request is made until Explore is open. The browser is loading bundled renderers.");
     note("Preparing the locally bundled mapping engines before requesting the visible map area…");
     ensureRuntime().then(()=>{
-      if (document.body?.dataset.page==="explore" && currentMode!=="offline") {
+      if (visible() && currentMode!=="offline") {
         if (currentMode==="raster") beginRaster();else begin();
       }
     });
   }
 
-  function note(text) { $("map-loading-note").textContent = text; }
+  function note(text) {lastNote=text;$("map-loading-note").textContent=text;translateMap();}
+  function translateMap() {
+    if(!arabic()){$('map-loading-note').textContent=lastNote;$('map-health-label').textContent=lastLabel;$('map-health-detail').textContent=lastDetail;return;}
+    const names={connecting:'جارٍ تحميل الخريطة التفصيلية',online:'خريطة تفصيلية متصلة',offline:'خريطة سواحل دون اتصال',error:'الخريطة التفصيلية غير متاحة',waiting:'في انتظار اختيار الخريطة'};
+    $('map-health-label').textContent=names[stage]||names.waiting;
+    $('map-loading-note').textContent=stage==='online'?(currentMode==='relief'?'تضاريس فعلية من المزوّد، وليست عمق الزلزال أو مساحة اهتزاز أو عدم يقين.':'أسماء وطرق فعلية من المزوّد. تُطلب بلاطات المنطقة الظاهرة فقط.'):(stage==='connecting'?'جارٍ طلب نمط الخريطة وبلاطات المنطقة الظاهرة من المزوّد الخارجي.':'سواحل Natural Earth معمّمة فقط؛ لا توجد طرق أو ارتفاعات أو مناطق خطر.');
+    $('map-health-detail').textContent=stage==='error'?'تعذّر الاتصال بالمزوّد. بقيت الأدلة محليًا؛ أعد المحاولة أو استخدم السواحل دون اتصال.':stage==='online'?'الخريطة متصلة بالمزوّد؛ لا تُرسل ملفات الدليل.':'الدليل محفوظ محليًا. الاتصال التفصيلي اختياري ويستخدم مزوّدًا خارجيًا.';
+    $('map-retry').textContent=stage==='online'?'إعادة تحميل الخريطة':'إعادة محاولة الخريطة';
+  }
   function health(kind, label, detail) {
     stage = kind;
+    lastLabel=label;lastDetail=detail;
     $("map-health-dot").className = "map-health-dot " + kind;
     $("map-health-label").textContent = label;
     $("map-health-detail").textContent = detail;
     // A provider can stall forever; keep manual retry available even mid-load.
     $("map-retry").disabled = false;
     $("map-retry").textContent = kind === "online" ? "Reload detailed map ↻" : "Retry detailed map ↻";
+    translateMap();
   }
   function activate(mode) {
     for (const item of ["atlas", "streets", "relief", "alternate", "raster", "offline"]) {
@@ -336,6 +349,7 @@
     } catch(error){errorDetail=error.message;beginRaster("Style switch could not complete. Trying raster streets…");}
   }
   function setReport(record, first) {
+    if(!record){marker?.remove();previousMarker?.remove();rasterMarker?.remove();rasterPreviousMarker?.remove();marker=previousMarker=rasterMarker=rasterPreviousMarker=null;}
     last=record;previous=first && first!==record?first:null;moveMarkers();moveRasterMarkers();
     if(map && ready && last)map.flyTo({center:[last.longitude,last.latitude],zoom:Math.max(map.getZoom(),7.5),
       duration:window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:700});
@@ -375,5 +389,5 @@
   }
   function retry(){++generation;cleanup();alternateAttempted=false;currentMode="atlas";connectWhenVisible();}
   window.RivraqAtlas={begin:connectWhenVisible,pause,setReport,setView,reset,focusCatalog,zoom,retry,resize:()=>{map?.resize();rasterMap?.invalidateSize();},
-    isDetailed:()=>ready && currentMode!=="offline",getFailure:()=>errorDetail,getStage:()=>stage};
+    isDetailed:()=>ready && currentMode!=="offline",getFailure:()=>errorDetail,getStage:()=>stage,renderLanguage:translateMap};
 })();

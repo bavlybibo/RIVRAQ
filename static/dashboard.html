@@ -1,39 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-evidence-atlas="v029">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090f1c">
+  <meta name="theme-color" content="#f4f1e9">
   <meta name="description" content="RIVRAQ — Follow scientific evidence from source capture to cautious interpretation, geographic context and offline verification.">
-  <title>RIVRAQ — Evidence Survives the Disconnect</title>
-  <link rel="stylesheet" href="/static/dashboard.css">
-  <link rel="stylesheet" href="/static/vision.css">
-  <link rel="stylesheet" href="/static/atlas.css">
+  <title>RIVRAQ — The Evidence Atlas</title>
+  <!-- Detailed map engines load only after explicit map activation.
+       The production entry is the source-grounded Evidence Atlas. -->
   <link rel="stylesheet" href="/static/vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="/static/polish.css">
-  <link rel="stylesheet" href="/static/art_direction.css">
-  <link rel="stylesheet" href="/static/scientific_stage.css">
-  <link rel="stylesheet" href="/static/revision_phase.css">
-  <link rel="stylesheet" href="/static/passport_phase.css">
-  <link rel="stylesheet" href="/static/human_experience.css">
-  <link rel="stylesheet" href="/static/experience_pages.css">
-  <link rel="stylesheet" href="/static/evidence_v2.css">
-  <link rel="stylesheet" href="/static/claim_replay.css">
-  <link rel="stylesheet" href="/static/evidence_criticality.css">
-  <!-- Detailed map engines are loaded only after visiting Explore. The 3D
-       Evidence Planet runs independently from bundled local assets. -->
+  <link rel="stylesheet" href="/static/evidence_atlas.css">
   <script defer src="/static/atlas.js"></script>
-  <script defer src="/static/hero_globe.js"></script>
   <script defer src="/static/scientific_evidence_v2.js"></script>
   <script defer src="/static/product_history.js"></script>
   <script defer src="/static/dashboard.js"></script>
   <script defer src="/static/catalog.js"></script>
-  <script defer src="/static/motion.js"></script>
   <script defer src="/static/human_experience.js"></script>
   <script defer src="/static/page_router.js"></script>
+  <script defer src="/static/evidence_atlas.js"></script>
 </head>
 <body data-page="overview">
+  <div id="atlas-application"></div>
+  <details id="atlas-technical" class="atlas-technical"><summary>Advanced source tools / أدوات المصدر المتقدمة</summary><div class="legacy-workspace">
   <a class="skip-to-answer" href="#answer" data-i18n="skip">Skip to the result</a>
   <div class="site-ambient" aria-hidden="true"><div class="ambient-column"></div><div class="ambient-orbit"></div></div>
   <div class="evidence-world-background" aria-hidden="true"></div>
@@ -221,7 +210,7 @@
       <div class="insight-grid">
         <article class="comparison-card"><div class="insight-title"><span>OBSERVED CHANGE</span><span id="snapshot-counter" class="small-tag">—</span></div>
           <div id="single-snapshot" class="empty-comparison"><div class="empty-icon">↟</div><h3>No earlier version captured.</h3><p>We have one source snapshot. RIVRAQ won't invent the previous value or claim a revision happened. Fetch this event again later to begin a real comparison.</p></div>
-          <div id="revision-comparison" hidden><div class="revision-pair"><div><span>EARLIER MAGNITUDE</span><strong id="previous-mag">—</strong></div><span class="pair-arrow">→</span><div><span>LATEST MAGNITUDE</span><strong id="current-mag">—</strong></div></div><div class="deltas"><div><span>MAGNITUDE CHANGE</span><strong id="magnitude-delta">—</strong></div><div><span>APPROX. ENERGY RATIO</span><strong id="energy-ratio">—</strong></div><div><span>DEPTH DIFFERENCE</span><strong id="depth-delta">—</strong></div><div><span>SURFACE LOCATION SHIFT</span><strong id="distance-delta">—</strong></div></div><p id="comparison-footnote" class="comparison-footnote">Only compatible magnitudes may be compared.</p><div class="diff-passport" id="diff-passport" role="status" aria-live="polite"><span class="small-caption">SCIENTIFIC CHANGE PASSPORT</span><strong id="diff-passport-head">Checking the type of change…</strong><p id="diff-passport-note">Only changes in captured source values can be classified.</p><div id="diff-passport-tags" class="diff-passport-tags"></div></div></div>
+          <div id="revision-comparison" hidden><div class="revision-pair"><div><span>EARLIER MAGNITUDE</span><strong id="previous-mag">—</strong></div><span class="pair-arrow">→</span><div><span>LATEST MAGNITUDE</span><strong id="current-mag">—</strong></div></div><div class="deltas"><div><span>MAGNITUDE CHANGE</span><strong id="magnitude-delta">—</strong></div><div><span>SEISMIC MOMENT ESTIMATE RATIO</span><strong id="energy-ratio">—</strong></div><div><span>DEPTH DIFFERENCE</span><strong id="depth-delta">—</strong></div><div><span>SURFACE LOCATION SHIFT</span><strong id="distance-delta">—</strong></div></div><p id="comparison-footnote" class="comparison-footnote">Only compatible magnitudes may be compared.</p><div class="diff-passport" id="diff-passport" role="status" aria-live="polite"><span class="small-caption">SCIENTIFIC CHANGE PASSPORT</span><strong id="diff-passport-head">Checking the type of change…</strong><p id="diff-passport-note">Only changes in captured source values can be classified.</p><div id="diff-passport-tags" class="diff-passport-tags"></div></div></div>
         </article>
         <article class="trust-card"><div class="insight-title"><span>PROOF BOUNDARIES</span><span class="small-tag">NO COMBINED TRUST SCORE</span></div><h3>Three different questions.<br>Three honest answers.</h3><div class="trust-list"><div><span class="trust-icon ready">✓</span><div><strong>Can the record be fingerprinted?</strong><p id="byte-proof">Exact source bytes retained; SHA-256 available.</p></div></div><div><span class="trust-icon pending">?</span><div><strong>Who signs an exported capsule?</strong><p>Only the local RIVRAQ identity. A separately pinned key is needed to trust its signer.</p></div></div><div><span class="trust-icon pending">?</span><div><strong>Did USGS sign these bytes?</strong><p>No upstream publisher signature is provided or verified.</p></div></div></div></article>
       </div>
@@ -299,5 +288,6 @@
     </section>
   </main>
   <footer class="site-footer"><span>RIVRAQ / INDEPENDENT RESEARCH BUILD · GENHACKS 2026</span><span>Source: <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> · Maps: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap / OSM</a> + <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span><span>Not a warning or hazard service.</span></footer>
+  </div></details>
 </body>
 </html>

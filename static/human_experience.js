@@ -127,7 +127,7 @@
     'Inspect independent fingerprints':'افحص البصمات المستقلة',
     'OBSERVED CHANGE':'التغيّر المرصود','No earlier version captured.':'لم تُحفظ نسخة أقدم كاملة.',
     'EARLIER MAGNITUDE':'القوة السابقة','LATEST MAGNITUDE':'القوة الأخيرة',
-    'MAGNITUDE CHANGE':'فرق القوة','APPROX. ENERGY RATIO':'نسبة الطاقة التقريبية',
+    'MAGNITUDE CHANGE':'فرق المقدار','SEISMIC MOMENT ESTIMATE RATIO':'نسبة تقدير العزم الزلزالي',
     'DEPTH DIFFERENCE':'فرق العمق','SURFACE LOCATION SHIFT':'فرق الموقع على السطح',
     'SCIENTIFIC CHANGE PASSPORT':'جواز التغير العلمي','PROOF BOUNDARIES':'حدود الإثبات',
     'NO COMBINED TRUST SCORE':'بدون درجة ثقة مختلقة',

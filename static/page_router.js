@@ -40,6 +40,7 @@
 
   let current = "overview";
   function focusRouteHeading(anchor) {
+    if(window.RivraqEvidenceAtlas){window.RivraqEvidenceAtlas.focusRoute();return;}
     const heading=(anchor?.matches?.("h1,h2,h3")?anchor:anchor?.querySelector?.("h1,h2,h3")) || $("route-title");
     if (!heading) return;
     heading.setAttribute("tabindex","-1");
@@ -63,6 +64,7 @@
       else link.removeAttribute("aria-current");
     }
     refresh();
+    if(window.RivraqEvidenceAtlas){window.RivraqEvidenceAtlas.routeChanged();return;}
     if (current === "research") window.RivraqEvidenceV2?.ensureCorpus?.();
     if (current === "overview" || current === "explore") {
       /* The 1.6 MB Natural Earth geometry has no purpose on other routes. */
