@@ -16,11 +16,10 @@ from rivraq.evidence_corpus import EVENTS, FROZEN_SHA256, _pinned_bytes
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parent
-RELEASE_NAME = "RIVRAQ_GenHacks_v0.28.0_AUDITED_BROWSER_GATE_ONE_CLICK.zip"
+RELEASE_NAME = "RIVRAQ_v0.29_EVIDENCE_ATLAS_ONE_CLICK.zip"
 ROOT_FILES = (
-    "START_RIVRAQ.bat", "START_RIVRAQ.sh", "START_JUDGE_DEMO.bat",
-    "START_JUDGE_DEMO.sh", "OPEN_IN_CODEX.bat", "OPEN_IN_CODEX.sh",
-    "START_HERE_RIVRAQ_v0.28.md",
+    "START_RIVRAQ.bat", "START_RIVRAQ.sh", "OPEN_IN_CODEX.bat", "OPEN_IN_CODEX.sh",
+    "START_HERE_RIVRAQ_v0.29.md",
 )
 SKIP_DIRS = {
     ".git", ".rivraq-private", ".rivraq-venv", ".pytest_cache",
@@ -64,8 +63,8 @@ def build(output: Path | None = None) -> dict:
     entries = _entries()
     manifest = {
         "schema": "rivraq-release-inventory-v1",
-        "version": "0.28.0",
-        "build_date": "2026-11-30",
+        "version": "0.29.0",
+        "build_date": "2026-12-13",
         "note": "Local archive reproducibility only; not proof of developer identity or USGS authorship.",
         "files": [{"path": name, "bytes": len(blob),
                    "sha256": hashlib.sha256(blob).hexdigest()} for name, blob in entries],
@@ -78,7 +77,7 @@ def build(output: Path | None = None) -> dict:
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED,
                          compresslevel=8, strict_timestamps=True) as archive:
         for name, blob in sorted(entries):
-            info = zipfile.ZipInfo(filename=name, date_time=(2026, 11, 30, 0, 0, 0))
+            info = zipfile.ZipInfo(filename=name, date_time=(2026, 12, 13, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             archive.writestr(info, blob, compress_type=zipfile.ZIP_DEFLATED,

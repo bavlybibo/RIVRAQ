@@ -1,0 +1,50 @@
+# Evidence gaps / honest release boundaries
+
+## Real and locally replayable
+
+Five unchanged frozen source bodies; three curated ComCat event histories;
+71 included product versions in 33 chains, 15 revised chains; 86 rows in one
+archived weekly summary. Exact bytes, source hashes, pointers, reported status,
+method differences and existing Passport/capsule verification are replayable.
+These are local integrity and scientific-contract observations, not independent
+validation of earthquake truth or publisher identity.
+
+Evidence Frontier and Claim Stability derive from the selected retained
+source/type/code/update identity. They are product capabilities, not claims of
+new scientific discovery. Missing prerequisites remain absent. No invented
+confidence percentage, weight, uncertainty ellipse, reviewer or benchmark.
+
+## BLOCKED
+
+The separate original November 24-response/receipt archive is not supplied in
+this workspace. Derived November result files remain historical; they have not
+been silently promoted into a fresh replay or replaced through recapture.
+
+## NOT TESTED / human evidence still needed
+
+Independent blinded expert labels/adjudication, human comprehension study,
+professional Arabic terminology review, physical Android/iPhone testing,
+human screen-reader review, hosted CI, non-Windows first installation and long
+memory soak. Automated accessibility and browser emulation are narrower evidence.
+
+The December 5–10 UTC event cohort was captured on December 13 under explicit
+user authorization: 24/24 selected events from 87 eligible frame rows, zero
+overlap with 86 development exclusions, strict HTTP receipts and exact hashes.
+There are 192 blank cases per reviewer and a source-only HTML workbook.
+**No human reviewer study or accuracy evaluation has occurred.** V2 protocol,
+seed, eligibility and review rules remain unchanged; private captures never
+enter development fixtures or the public release. Local pre-data specification
+is not external preregistration. See `V029_DECEMBER_COLLECTION.md`.
+
+## Scope deliberately withheld
+
+Publisher cryptographic authentication, complete prior whole-event
+reconstruction, statistically significant relocation, linked-grid analysis,
+causal impact, observed radiated energy, hazard prediction, warning services,
+population completeness and generalized Claim Engine accuracy. A missing
+field does not mean zero uncertainty; local signatures do not mean USGS signing.
+
+No publication, deployment or competition submission was performed. Authorized
+December acquisition did not replace any November or historical source bytes.
+Separate map-provider QA uses only normal visible tiles. Actual browser/OS support
+and test results are listed in V029_RELEASE_GATE.md without inferred passes.

@@ -39,13 +39,18 @@ public app. The command exits `0` only when all **required** steps pass,
 
 ## Automated coverage
 
+v0.29 production gate: 248 Python tests, 10 Node file suites, real HTTP,
+128 Chromium layouts and 32 axe scans; exact executed results and release
+hashes are recorded in `V029_RELEASE_GATE.md` and the delivery metadata.
+The automated accessibility scope is WCAG A/AA rule checks, not certification.
+
 | Gate | Tool | What a PASS means | What it does *not* mean |
 | --- | --- | --- | --- |
 | Python science/security/API | unittest discovery | Current local examples and scientific guardrails execute | Independent scientific truth or future holdout accuracy |
 | JS DOM | `npm test` | UI contract/interaction tests on jsdom | Real fonts, pixels, GPU or a physical phone |
 | Local HTTP integration | `tests.smoke_browser` | Actual app process, eight deep URLs, core data and signed replay | Online hosting or visual layout |
 | Real routed browser | `tests.visual_responsive_qa` | Screenshots/geometry across English/Arabic routes, relevant mobile/desktop widths, focus and basic evidence fixtures | Android/iOS physical device behavior or human usability |
-| Map request lifecycle | `tests.map_network_qa` | Map only requests online imagery on Explore; leave/suspend/offline transitions work | Third-party tile reachability, public provider SLA, map factual completeness |
+| Map request lifecycle | `tests.map_network_qa` | Explicit consent plus visible map required; leave/suspend/offline transitions work | Third-party tile reachability, public provider SLA, map factual completeness |
 | Interactive Chromium | `tests.interaction_qa` | Four EN/AR mobile/desktop keyboard/export/verify/import/error/reduced-motion journeys and two no-WebGL fallback cases | Genuine USGS acquisition, physical-device or screen-reader certification |
 | Source archive replay | `tools.phase2_source_quality` (separate archive) | Fixed-source archive receipts, manifests, field/version counts verified | Upstream USGS signed authorship or claim accuracy |
 | Relocated release ZIP | `tools.fresh_environment_qa` | ZIP manifest, extracted app/demo and subprocess smoke pass | Genuine fresh online dependency installation unless explicitly exercised |
@@ -76,7 +81,10 @@ subprocess smoke tests; it never replaces Chromium in a browser gate.
   remaining widths capture the 900 px viewport.
 - Read every screenshot, not only the aggregate count: headline/title
   wrapping, card density, actionable labels, footer/sticky navigation, map
-  controls and attribution, planet/globe frame, long source hashes and IDs.
+  controls and attribution, long source hashes and IDs. The primary production
+  flow has no globe; old globe assets are retained compatibility material.
+- Hold the initial source request and fail it: no old marker/legend, claim or
+  enabled export may remain. Inspect retry placement beside the result.
 - Keyboard only: visible focus, navigation order, route-change focus, modal
   and responsive drawer escape behavior. Confirm semantic labels with a
   screen reader manually where available.
@@ -108,9 +116,12 @@ Avoid visual tweaks not supported by evidence of a problem.
 
 ## Release and GenHacks criteria
 
-The judge-facing release must include both local launchers, a read-only demo,
+The production release exposes the actual application launcher,
 source/attribution inventory, source-led project story, reproducible science
 and credible labels. GenHacks public deliverables and human eligibility are
 tracked in `GENHACKS_SUBMISSION_CHECKLIST.md`; **they are not automatically
 validated or submitted by this driver**. The user decides on the code license
 and authorizes any public repository, video and final Devpost submission.
+
+Historical read-only preview source/data remain regression fixtures; v0.29
+does not export a second top-level demo launcher or a separate new product.

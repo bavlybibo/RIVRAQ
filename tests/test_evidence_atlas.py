@@ -54,6 +54,21 @@ class EvidenceAtlasTests(unittest.TestCase):
         self.assertEqual(trace['moment_ratio']['quantity'],'seismic_moment_estimate_ratio')
         self.assertIn('not observed radiated energy',trace['moment_ratio']['interpretation'])
 
+    def test_actual_depth_and_origin_time_differences_exclude_administrative_status(self):
+        raw=_pinned_bytes('us6000ue3p')
+        trace=atlas_trace(raw,official_query('us6000ue3p'),CAPTURE_CLOCKS['us6000ue3p'],
+                          'official-curated','us','origin','us6000ue3p',1795886066040)
+        deltas={r['field']:r for r in trace['estimate_deltas']}
+        self.assertEqual(deltas['depth']['delta_decimal'],'2.578')
+        self.assertEqual(deltas['eventtime']['delta_decimal'],'0.694')
+        self.assertEqual(set(deltas),{'depth','eventtime'})
+        self.assertNotIn('evaluation-status',deltas)
+
+    def test_missing_and_deleted_depth_time_do_not_become_zero_differences(self):
+        for change in ({'depth':None,'eventtime':None},{'_status':'DELETE','depth':'11'},
+                       {'depth':'NaN','eventtime':'invalid'}):
+            self.assertEqual(trace_for(synthetic([{},change]))['estimate_deltas'],[])
+
     def test_changed_or_missing_methods_withhold_moment_and_numeric_claim(self):
         for method in ('mb',None,'mwr'):
             with self.subTest(method=method):

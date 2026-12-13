@@ -1,11 +1,11 @@
 @echo off
 setlocal EnableExtensions
-title RIVRAQ - Scientific Evidence Workbench v0.28
+title RIVRAQ - The Evidence Atlas v0.29
 cd /d "%~dp0"
 echo.
-echo   RIVRAQ / EVIDENCE SURVIVES THE DISCONNECT
+echo   RIVRAQ / THE EVIDENCE ATLAS
 echo   ------------------------------------------
-echo   Local server. OS-selected free port. Offline-ready demo.
+echo   Production application. Local server. Automatic free port.
 echo.
 if exist ".rivraq-venv\Scripts\python.exe" goto check_deps
 echo [1/3] Creating a private Python environment...

@@ -321,8 +321,10 @@
     const subtitle=language==='ar'?(report.synthetic?'مثال افتراضي بالكامل للاختبار':'بيانات الحدث المُبلَّغ عنها في GeoJSON المحفوظ'):
       (report.synthetic?'A controlled, entirely fictional example':'Reported event information from captured GeoJSON');
     $('event-subtitle').textContent=subtitle;
-    $('map-legend-text').textContent=language==='ar'?(report.synthetic?'علامة تجريبية · ليست بيانات USGS':latest.provenance==='user-provided'?'موقع من ملف استورده المستخدم':'مركز الزلزال المُبلَّغ عنه لدى USGS'):
-      (report.synthetic?'Fictional marker · NOT USGS data':latest.provenance==='user-provided'?'User-imported event position':'USGS-reported epicenter');
+    if (!document.documentElement.hasAttribute('data-evidence-atlas')) {
+      $('map-legend-text').textContent=language==='ar'?(report.synthetic?'علامة تجريبية · ليست بيانات USGS':latest.provenance==='user-provided'?'موقع من ملف استورده المستخدم':'مركز الزلزال المُبلَّغ عنه لدى USGS'):
+        (report.synthetic?'Fictional marker · NOT USGS data':latest.provenance==='user-provided'?'User-imported event position':'USGS-reported epicenter');
+    }
   }
   function translate(lang) {
     language=lang==='ar'?'ar':'en';

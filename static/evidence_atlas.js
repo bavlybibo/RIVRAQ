@@ -148,7 +148,7 @@
     magnitude: ["Magnitude", "المقدار"],
     "magnitude-type": ["Magnitude method", "طريقة قياس المقدار"],
     eventtime: ["Event time (UTC)", "وقت الحدث (UTC)"],
-    "evaluation-status": ["Review status", "حالة المراجعة"],
+    "evaluation-status": ["Evaluation status", "حالة التقييم"],
   };
   const ar = () => document.documentElement.lang === "ar";
   const tr = (pair) => pair?.[ar() ? 1 : 0] || "";
@@ -179,7 +179,8 @@
     labData = null,
     labPromise = null,
     rawUrl = "",
-    rawUrlFile = null;
+    rawUrlFile = null,
+    mapLanguage = "";
   const host = $("atlas-application");
   host.innerHTML = `
     <a class="atlas-skip" href="#atlas-result">Skip to result / انتقل إلى النتيجة</a>
@@ -204,6 +205,16 @@
   // Move live map nodes, never clone IDs or event listeners.
   mapCard = $("map-surface").closest(".map-card");
   $("atlas-map-host").append(mapCard);
+  const findings = el("dl", "atlas-findings");
+  findings.id = "atlas-findings";
+  $("atlas-explanation").after(findings);
+  const mapKey = el("div", "atlas-map-key");
+  mapKey.id = "atlas-map-key";
+  $("atlas-map-scope").before(mapKey);
+  const routeHeading = el("p", "atlas-view-heading atlas-sr-only");
+  routeHeading.id = "atlas-view-heading";
+  routeHeading.tabIndex = -1;
+  $("atlas-view-heading").replaceWith(routeHeading);
   $("atlas-language").addEventListener("click", () => {
     $("language-toggle").click();
   });
@@ -284,10 +295,13 @@
       "atlas-frontier",
       "atlas-stability",
       "atlas-source-metadata",
+      "atlas-findings",
+      "atlas-map-key",
     ])
       $(id).replaceChildren();
     $("atlas-raw").removeAttribute("href");
     window.RivraqDashboard?.setAtlasRecords([]);
+    text("map-legend-text", ar() ? "لا توجد نقطة مصدر مختارة" : "No selected source point");
   }
   async function refreshSelection() {
     if (localFile) return;
@@ -374,14 +388,29 @@
     $("atlas-case").dir = $("atlas-product").dir = "ltr";
   }
   function renderMapPoint() {
+    mapLanguage = document.documentElement.lang;
     const p = trace.selected_point || trace.context_point;
     const points = [trace.earlier_point, p].filter(Boolean).map((value) => ({
       ...value,
       id: trace.event_id,
       place: trace.place,
       depth_km: null,
+      atlas_role: value === trace.earlier_point ? "earlier" : trace.selected_point ? "selected" : "context",
+      atlas_index: value === trace.earlier_point ? trace.selected_index : trace.selected_point ? trace.selected_index + 1 : null,
     }));
     window.RivraqDashboard?.setAtlasRecords(points);
+    mapKey.replaceChildren();
+    for (const record of points) {
+      const row = el("p");
+      const mark = el("span", "atlas-key-point " + record.atlas_role, record.atlas_index ?? "·");
+      const role = record.atlas_role === "earlier" ? (ar() ? "الإصدار الأقدم" : "Earlier included")
+        : record.atlas_role === "selected" ? (ar() ? "الإصدار المختار" : "Selected version") : (ar() ? "سياق الحدث" : "Event context");
+      const identity = el("strong", "", role);
+      const coords = el("bdi", "", `${record.reported_inputs?.latitude ?? record.latitude}°, ${record.reported_inputs?.longitude ?? record.longitude}°`);
+      coords.dir = "ltr";
+      row.append(mark, identity, coords);
+      mapKey.append(row);
+    }
     text(
       "atlas-map-scope",
       trace.selected_point
@@ -445,6 +474,21 @@
     }
     text("atlas-title", headline);
     text("atlas-explanation", detail);
+    findings.replaceChildren();
+    const quantities = [];
+    if (trace.geometry) quantities.push({key:"separation",label:ar()?"بين النقطتين المنشورتين":"Published-point separation",value:trace.geometry.kilometers.toFixed(3),unit:ar()?"كم":"km"});
+    for (const delta of trace.estimate_deltas || []) {
+      const depth = delta.unit === "km";
+      const value = Number(delta.delta_decimal);
+      quantities.push({key:depth?"depth":"origin-time",label:depth?(ar()?"فرق تقدير العمق":"Depth estimate Δ"):(ar()?"فرق وقت الأصل":"Origin-time estimate Δ"),value:(value>0?"+":"")+value.toFixed(3),unit:depth?(ar()?"كم":"km"):(ar()?"ث":"s")});
+    }
+    for (const q of quantities) {
+      const item = el("div");item.dataset.quantity=q.key;
+      const dt=el("dt","",q.label),dd=el("dd");
+      const number=el("bdi","",q.value);number.dir="ltr";
+      dd.append(number,el("small","",q.unit));item.append(dt,dd);findings.append(item);
+    }
+    findings.hidden = !quantities.length;
     const crumb = $("atlas-breadcrumb");
     crumb.replaceChildren();
     [
@@ -490,7 +534,7 @@
           `${String(i + 1).padStart(2, "0")} / ${trace.stability.length}`,
         ),
         el("time", "", date(row.update_time)),
-        el("small", "", row.status),
+        el("small", "", (i === trace.selected_index ? (ar()?"مختار":"SELECTED") : (ar()?"إصدار مُدرج":"INCLUDED")) + " · " + row.status),
       );
       b.addEventListener("click", () => chooseVersion(i));
       root.append(b);
@@ -524,9 +568,16 @@
       const thead = el("thead");
       thead.append(head);
       table.append(thead);
-      const tbody = el("tbody");
-      for (const change of changes) {
+      const estimateFields = new Set(["magnitude","latitude","longitude","depth","depth-km","eventtime","origin-time"]);
+      for (const kind of ["estimate", "administrative"]) {
+      const subset = changes.filter(c => estimateFields.has(c.field) === (kind === "estimate"));
+      if (!subset.length) continue;
+      const tbody = el("tbody");tbody.dataset.kind=kind;
+      const group=el("tr","atlas-ledger-group"),groupTitle=el("th","",kind==="estimate"?(ar()?"حقول التقدير العلمي":"Scientific estimate fields"):(ar()?"الطرق والبيانات الإدارية":"Methods & administrative metadata"));
+      groupTitle.colSpan=3;groupTitle.scope="colgroup";group.append(groupTitle);tbody.append(group);
+      for (const change of subset) {
         const row = el("tr");
+        row.dataset.field=change.field;
         const th = el("th", "", tr(fieldNames[change.field]) || change.field);
         th.scope = "row";
         row.append(th);
@@ -540,7 +591,9 @@
         tbody.append(row);
       }
       table.append(tbody);
+      }
       rootFields.append(table);
+      if (changes.some(c => !estimateFields.has(c.field))) rootFields.append(el("p","atlas-caption",ar()?"البيانات الإدارية مستبعدة من عدد حقول التقدير المؤهلة.":"Administrative metadata is excluded from the qualified estimate-field count."));
     }
     text(
       "atlas-geodesic",
@@ -800,7 +853,18 @@
         ? "نقاط المصدر، لا منطقة تأثير"
         : "Source points, not an affected area",
     );
+    const hasPoint = Boolean(trace?.selected_point || trace?.context_point);
+    text("map-legend-text", trace?.selected_point
+      ? (ar() ? "إحداثيات منتج المصدر المختار" : "Selected source-product coordinates")
+      : trace?.context_point
+        ? (ar() ? "ملخص الحدث الحالي · للسياق فقط" : "Current event summary · context only")
+        : (ar() ? "لا توجد نقطة مصدر مختارة" : "No selected source point"));
+    if (!hasPoint) text("atlas-map-scope", ar()
+      ? "لم تُعرض إحداثيات قبل فحص المصدر. الخريطة للسياق الجغرافي فقط."
+      : "No source coordinates are displayed before inspection. The map provides geographic context only.");
     window.RivraqAtlas?.renderLanguage?.();
+    syncMapConnection();
+    if (trace && mapLanguage !== document.documentElement.lang) renderMapPoint();
     if (pane === "research") renderResearch();
   }
   function routeChanged() {
@@ -1061,8 +1125,14 @@
     claimId = $("atlas-claim").value;
     renderEvidence();
   });
+  function syncMapConnection() {
+    const active = ["online","connecting"].includes(window.RivraqAtlas?.getStage());
+    $("atlas-connect").setAttribute("aria-pressed",String(active));
+    $("atlas-connect").textContent=active?(ar()?"قطع الاتصال · خريطة دون إنترنت":"Disconnect · use offline map"):tr(labels.map_consent);
+  }
+  document.addEventListener("rivraq:map-state",syncMapConnection);
   $("atlas-connect").addEventListener("click", () =>
-    window.RivraqAtlas.setView("streets"),
+    window.RivraqAtlas.setView(["online","connecting"].includes(window.RivraqAtlas.getStage())?"offline":"streets"),
   );
   async function loadFile(file, params = new URLSearchParams()) {
     const active = ++epoch;
@@ -1248,6 +1318,7 @@
     refreshSelection,
   };
   window.RivraqAtlas?.setView("offline");
+  setLoading();
   localize();
   routeChanged();
   void refreshSelection();

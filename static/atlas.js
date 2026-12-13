@@ -60,7 +60,7 @@
 
   function note(text) {lastNote=text;$("map-loading-note").textContent=text;translateMap();}
   function translateMap() {
-    if(!arabic()){$('map-loading-note').textContent=lastNote;$('map-health-label').textContent=lastLabel;$('map-health-detail').textContent=lastDetail;return;}
+    if(!arabic()){$('map-loading-note').textContent=lastNote;$('map-health-label').textContent=lastLabel;$('map-health-detail').textContent=lastDetail;$('map-retry').textContent=stage==='online'?'Reload detailed map ↻':'Retry detailed map ↻';return;}
     const names={connecting:'جارٍ تحميل الخريطة التفصيلية',online:'خريطة تفصيلية متصلة',offline:'خريطة سواحل دون اتصال',error:'الخريطة التفصيلية غير متاحة',waiting:'في انتظار اختيار الخريطة'};
     $('map-health-label').textContent=names[stage]||names.waiting;
     $('map-loading-note').textContent=stage==='online'?(currentMode==='relief'?'تضاريس فعلية من المزوّد، وليست عمق الزلزال أو مساحة اهتزاز أو عدم يقين.':'أسماء وطرق فعلية من المزوّد. تُطلب بلاطات المنطقة الظاهرة فقط.'):(stage==='connecting'?'جارٍ طلب نمط الخريطة وبلاطات المنطقة الظاهرة من المزوّد الخارجي.':'سواحل Natural Earth معمّمة فقط؛ لا توجد طرق أو ارتفاعات أو مناطق خطر.');
@@ -77,6 +77,7 @@
     $("map-retry").disabled = false;
     $("map-retry").textContent = kind === "online" ? "Reload detailed map ↻" : "Retry detailed map ↻";
     translateMap();
+    document.dispatchEvent(new CustomEvent("rivraq:map-state",{detail:{stage:kind}}));
   }
   function activate(mode) {
     for (const item of ["atlas", "streets", "relief", "alternate", "raster", "offline"]) {
@@ -126,19 +127,31 @@
   function createMarker(item, earlier) {
     const button = document.createElement("button"); button.type = "button";
     button.className = earlier ? "atlas-previous" : "atlas-epicenter";
-    button.title = earlier ? "Earlier observed epicenter estimate" : "Source-reported epicenter; not a shaking footprint";
+    const role = item.atlas_role === "context" ? (arabic()?"سياق الحدث الحالي":"Current event context")
+      : earlier ? (arabic()?"الإصدار الأقدم المُدرج":"Earlier included estimate") : (arabic()?"تقدير الإصدار المختار":"Selected version estimate");
+    button.title = (item.atlas_index ? item.atlas_index + " · " : "") + role;
+    if (item.atlas_role) button.textContent=item.atlas_index ?? "·";
     button.setAttribute("aria-label", button.title);
     const panel = document.createElement("div");panel.className="rivraq-popup-body";
-    const title = document.createElement("strong");title.textContent=earlier ? "Earlier observed location" : "Reported epicenter";
+    const title = document.createElement("strong");title.textContent=button.title;
     const detail = document.createElement("p");
     const lat = `${Math.abs(item.latitude).toFixed(4)}° ${item.latitude >= 0 ? "N" : "S"}`;
     const lon = `${Math.abs(item.longitude).toFixed(4)}° ${item.longitude >= 0 ? "E" : "W"}`;
-    detail.textContent = `${lat} · ${lon} · Depth ${item.depth_km === null ? "unknown" : Number(item.depth_km).toFixed(1) + " km"}`;
-    const caveat = document.createElement("small");caveat.textContent="Source point estimate · no ground shaking footprint or error-radius inference";
+    detail.dir="ltr";
+    detail.textContent = `${lat} · ${lon}` + (item.depth_km == null ? "" : ` · ${Number(item.depth_km).toFixed(1)} km`);
+    const caveat = document.createElement("small");caveat.textContent=arabic()?"تقدير نقطة مصدر فقط، دون استنتاج مساحة اهتزاز أو نطاق عدم يقين.":"Source point estimate only; no shaking footprint or uncertainty radius.";
     panel.append(title,detail,caveat);
-    return new window.maplibregl.Marker({element:button,anchor:"center"})
+    const pin = new window.maplibregl.Marker({element:button,anchor:"center"})
       .setLngLat([item.longitude,item.latitude])
       .setPopup(new window.maplibregl.Popup({offset:24,maxWidth:"300px"}).setDOMContent(panel)).addTo(map);
+    // A native button and MapLibre's keypress handler would otherwise toggle
+    // twice on Enter. Own keyboard activation once, leaving pointer behavior.
+    button.addEventListener("keydown",event=>{
+      if(event.key==="Enter" || event.key===" ") {
+        event.preventDefault();event.stopImmediatePropagation();pin.togglePopup();
+      }
+    });
+    return pin;
   }
   function moveMarkers() {
     if (!map || !last) return;
@@ -170,16 +183,18 @@
   }
   function leafletMarker(item, kind) {
     const label = kind === "catalog" ? "Archived summary preview, not authenticated event detail" :
-      kind === "earlier" ? "Earlier observed coordinates" : "Reported epicenter, not a shaking footprint";
+      (item.atlas_index ? item.atlas_index+" · " : "") + (item.atlas_role === "context" ? (arabic()?"سياق الحدث الحالي":"Current event context") :
+      kind === "earlier" ? (arabic()?"الإصدار الأقدم المُدرج":"Earlier included estimate") : (arabic()?"تقدير الإصدار المختار":"Selected version estimate"));
     const icon = window.L.divIcon({className:"rivraq-leaflet-pin",html:
-      `<span class="${kind === "catalog" ? "atlas-catalog-cursor" : kind === "earlier" ? "atlas-previous" : "atlas-epicenter"}" aria-hidden="true"></span>`,
+      `<span class="${kind === "catalog" ? "atlas-catalog-cursor" : kind === "earlier" ? "atlas-previous" : "atlas-epicenter"}" aria-hidden="true">${Number.isInteger(item.atlas_index) ? item.atlas_index : ""}</span>`,
       iconSize:[28,28],iconAnchor:[14,14]});
     const popup = document.createElement("div");popup.className="rivraq-popup-body";
     const headline = document.createElement("strong");headline.textContent=label;
     const details = document.createElement("p");
+    details.dir="ltr";
     details.textContent = kind === "catalog" ? item.place :
-      `${item.latitude.toFixed(4)}°, ${item.longitude.toFixed(4)}° · depth ${item.depth_km == null ? "not supplied" : Number(item.depth_km).toFixed(1) + " km"}`;
-    const note = document.createElement("small");note.textContent="Point estimate only · no shaking footprint, confidence radius, or inferred revision.";
+      `${item.latitude.toFixed(4)}°, ${item.longitude.toFixed(4)}°` + (item.depth_km == null ? "" : ` · ${Number(item.depth_km).toFixed(1)} km`);
+    const note = document.createElement("small");note.textContent=arabic()?"تقدير نقطة فقط، دون مساحة اهتزاز أو نطاق عدم يقين أو تغيّر مُفترض.":"Point estimate only · no shaking footprint, confidence radius, or inferred revision.";
     popup.append(headline,details,note);
     return window.L.marker([item.latitude,item.longitude],{icon,title:label,keyboard:true,alt:label})
       .bindPopup(popup).addTo(rasterMap);
@@ -349,11 +364,12 @@
     } catch(error){errorDetail=error.message;beginRaster("Style switch could not complete. Trying raster streets…");}
   }
   function setReport(record, first) {
-    if(!record){marker?.remove();previousMarker?.remove();rasterMarker?.remove();rasterPreviousMarker?.remove();marker=previousMarker=rasterMarker=rasterPreviousMarker=null;}
+    // Rebuild source popups as well as coordinates; no stale source details.
+    marker?.remove();previousMarker?.remove();rasterMarker?.remove();rasterPreviousMarker?.remove();marker=previousMarker=rasterMarker=rasterPreviousMarker=null;
     last=record;previous=first && first!==record?first:null;moveMarkers();moveRasterMarkers();
     if(map && ready && last)map.flyTo({center:[last.longitude,last.latitude],zoom:Math.max(map.getZoom(),7.5),
       duration:window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:700});
-    if (rasterMap && ready)rasterMap.flyTo([last.latitude,last.longitude],Math.max(rasterMap.getZoom(),7),{
+    if (rasterMap && ready && last)rasterMap.flyTo([last.latitude,last.longitude],Math.max(rasterMap.getZoom(),7),{
       animate:!window.matchMedia("(prefers-reduced-motion: reduce)").matches,duration:.7});
   }
   function focusCatalog(event) {

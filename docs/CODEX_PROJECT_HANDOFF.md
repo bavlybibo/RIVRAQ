@@ -1,5 +1,21 @@
 # RIVRAQ — Codex project handoff and engineering specification
 
+**v0.29 current production:** `static/dashboard.html` loads the bilingual
+Evidence Atlas (`evidence_atlas.js/.css`). Margin & Meridian is the implemented
+direction; retain it and the existing application. Source/product/version is
+shared through `product_history.js`; map/revisions/evidence/export use that
+identity. `evidence_atlas.py` supplies unsigned Frontier and adjacent-version
+claim stability without changing v1–v4 signatures. Full legacy tools are a
+named optional disclosure, not a second demo. See `V029_PRODUCT_AUDIT.md`,
+`V029_DESIGN_RESEARCH.md`, `V029_SCIENTIFIC_METHODS.md`, `V029_RELEASE_GATE.md`.
+
+On 13 December the user authorized official V2 collection. Twenty-four events
+were captured privately with strict receipts; 192 blank source-only reviewer
+cases were generated without predictions. No labels or accuracy results exist.
+The protocol and November files remain unchanged. The original November
+24-response archive is not available in this workspace for fresh replay.
+See `V029_DECEMBER_COLLECTION.md` for dates, hashes and limitations.
+
 **v0.28 update:** real Windows Chromium gates and corrective work are recorded
 in `ENGINEERING_SCIENTIFIC_AUDIT_V0.28.md`. Future scoring uses the amended
 `RIVRAQ-P2-DEC2026-V2` December event protocol; the original v0.17 proposal and
@@ -37,7 +53,7 @@ INSIDR. Do not automatically add AI or cloud dependencies.
 | Layer | Main paths | Ownership / boundary |
 | --- | --- | --- |
 | Local service | `app.py`, `launcher.py` | Loopback-only FastAPI; OS-selected free port; bounded public data access |
-| Full product UI | `static/index.html`, `static/*.js`, `static/*.css` | Eight routes, AR/EN, semantic evidence journey, offline geography |
+| Full product UI | `static/dashboard.html`, `static/evidence_atlas.js`, `static/evidence_atlas.css` | Eight compatible routes, AR/EN, shared evidence journey, offline geography |
 | Geographic view | `static/atlas.js`, `static/hero_globe.js`, `static/data/`, `static/vendor/` | Real map provider activated by request; offline map/globe fallback; not hazard prediction |
 | Judge experience | `demo/index.html`, `demo/app.js`, `demo/data.json`, `demo/launcher.py` | Read-only 3-step source-derived walkthrough; no private key |
 | Source ingestion/history | `official_http.py`, `comcat_revisions.py`, `comcat_store.py`, `research_capture.py` | Exact received response, receipt, source identity, version history |
@@ -56,9 +72,9 @@ supported/withheld.
 | Data set | Exists? | Valid use | Inadmissible use |
 | --- | --- | --- | --- |
 | Three pinned curated demo histories | **Yes** | Demonstrate actual included product versions and source-bound reasoning | Claim full historical event reconstruction |
-| November 24-event direct-USGS source-only archive | **Yes, separately distributed** | Replay 24 original locally captured HTTP bodies and 24 receipts; descriptive source metrics | Claim external predictive accuracy or representative earthquake sample |
+| November 24-event direct-USGS source-only archive | **Historically reported; original archive unavailable here** | Historical results only until original bytes/receipts supplied | Claim fresh replay or external predictive accuracy |
 | Browser-extracted November reconnaissance texts | **Yes, separately distributed** | Compare semantic JSON with original-source bytes | Claim byte-for-byte original HTTP preservation |
-| December 5–10 prospective frame/receipts | **No** | Future independently frozen source sample | Pretend it exists or substitute November cases |
+| December 5–10 event-frame/receipts | **Yes, privately captured Dec 13 under fixed V2** | Blinded review preparation, exact-byte integrity replay | Tune rules, claim human validation or substitute November cases |
 | Two independent blinded raters + independent adjudicator | **No** | Future external evidence evaluation | Invent ratings, consensus or Cohen's kappa result |
 
 Source chain identity is `(source, type, code)` **within the retained event**.

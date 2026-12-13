@@ -35,6 +35,8 @@ async function main() {
     }};
   window.eval(fs.readFileSync(path.join(staticDir,"atlas.js"),"utf8"));
   window.RivraqAtlas.begin();
+  assert.equal(observed.maps,0,'Atlas never starts external tiles without explicit activation');
+  window.RivraqAtlas.setView('atlas');
   assert.equal(observed.maps,1,"no WebGL routes immediately to local Leaflet");
   assert.match(observed.tileTemplate,/tile\.openstreetmap\.org/);
   assert.equal(document.getElementById("view-raster").getAttribute("aria-pressed"),"true");
@@ -51,6 +53,7 @@ async function main() {
   window.RivraqAtlas.reset();
   assert.deepEqual(Array.from(observed.coordinates[observed.coordinates.length-1]),[26.3,127.3]);
   window.RivraqAtlas.zoom(1.3);
+  assert.doesNotThrow(()=>window.RivraqAtlas.setReport(null,null),"clearing a source while raster is connected must not dereference stale coordinates");
   window.RivraqAtlas.setView("offline");
   assert.equal(observed.removed,1,"raster map and tile listeners removed on mode switch");
   assert.equal(window.RivraqAtlas.isDetailed(),false);

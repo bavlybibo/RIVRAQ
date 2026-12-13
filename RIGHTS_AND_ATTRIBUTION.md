@@ -12,9 +12,17 @@ The RIVRAQ team's **original application code** does not yet have an explicitly 
 | Leaflet | Bundled `static/vendor/leaflet/` | See bundled `LICENSE.txt`, retain copyright notice. |
 | Natural Earth 1:50m land | `data/ne_50m_land_source.zip`; simplified GeoJSON derived mechanically | Public domain; upstream and SHA-256 recorded in `static/data/SOURCE.md`; 1:50m is **not** high-resolution terrain or earthquake shaking. |
 | USGS earthquake source responses | Five exact saved public source bodies in `data/` | FDSN/event/feed URL and SHA-256 recorded in `data/README.md`. Original HTTP headers not retained; local files **are not** publisher-signed. Attribute USGS and respective contributing networks. |
-| Remote basemap tiles | Optional MapLibre/Leaflet map provider links configured in UI | Provider retains its own terms and attribution; opening Explore may disclose IP and map viewport. Offline fallback remains available. |
+| Remote basemap tiles | Optional MapLibre/Leaflet map provider links configured in UI | Provider retains its own terms and attribution; explicit detailed-map activation discloses IP and map viewport. Offline fallback remains available. |
+| axe-core 4.14.1 | Exact npm development dependency, `package-lock.json` | MPL-2.0; test-only accessibility scanner, not loaded or bundled into production UI. |
+| jsdom and its npm dependency graph | Exact development lockfile | Test-only; installed package license files apply. No `node_modules` in release. |
 
-Official primary sources: [USGS FDSN](https://earthquake.usgs.gov/fdsnws/event/1/), [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/), [MapLibre license](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt), [Leaflet license](https://github.com/Leaflet/Leaflet/blob/main/LICENSE).
+Official primary sources: [USGS FDSN](https://earthquake.usgs.gov/fdsnws/event/1/), [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/), [MapLibre license](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt), [Leaflet license](https://github.com/Leaflet/Leaflet/blob/main/LICENSE), [axe-core license](https://github.com/dequelabs/axe-core/blob/develop/LICENSE).
+
+v0.29's original editorial layout uses installed system fonts, no copied
+reference artwork or font distribution. Design references and transformed
+principles are documented in `docs/V029_DESIGN_RESEARCH.md`. No new runtime UI
+dependency was introduced. The privately captured December cohort and blank
+review packets are outside this distribution; see `docs/V029_DECEMBER_COLLECTION.md`.
 
 ## AI / template transparency for GenHacks
 

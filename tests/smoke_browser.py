@@ -62,7 +62,8 @@ def main() -> int:
             assert 'id="version-original-link"' in homepage and 'id="version-raw-link"' in homepage
             assert 'id="passport-stage"' in homepage and 'id="passport-file"' in homepage
             assert 'id="answer"' in homepage and 'id="language-toggle"' in homepage
-            assert 'href="/static/human_experience.css"' in homepage
+            assert 'href="/static/evidence_atlas.css"' in homepage
+            assert 'src="/static/evidence_atlas.js"' in homepage
             assert get_json("/health")["version"] == __version__
             for route in ("/explore","/compare","/history","/passport","/lab","/verify","/research"):
                 assert 'id="route-heading"' in urlopen(base + route,timeout=3).read().decode("utf-8")

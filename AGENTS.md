@@ -20,7 +20,10 @@ validation outrank new features, polish and hackathon presentation.**
   case, event, validation score, screenshot, or test pass.
 - Three frozen demo examples are distinct from the 24-event **November
   retrospective reconnaissance archive**, which is distinct from the still
-  uncollected **Dec 5–10 prospective holdout**. Do not train or tune against
+  privately captured **Dec 5–10 event holdout**. On 13 December 2026, explicit
+  user authorization permitted the frozen V2 acquisition: 24/24 selected
+  events captured, 192 blank reviewer cases, zero human labels or accuracy
+  estimates. See `docs/V029_DECEMBER_COLLECTION.md`. Do not train or tune against
   held-out labels; count event clusters, not nested versions, as independent
   events. The holdout cannot be complete before its UTC window closes.
 - Future evaluation uses `RIVRAQ-P2-DEC2026-V2`: December 5 inclusive through
@@ -30,8 +33,16 @@ validation outrank new features, polish and hackathon presentation.**
 ## Code map
 
 - `app.py`, `launcher.py`: FastAPI local-only app and available-port launcher.
-- `static/`: eight-route bilingual user interface and map/planet assets.
-- `demo/`: read-only, source-derived three-step judge experience.
+- `static/evidence_atlas.js`, `static/evidence_atlas.css`, `static/dashboard.html`:
+  production Margin & Meridian interface, shared source/product/version context.
+  `product_history.js` owns retained-source selection; `dashboard.js` and
+  `atlas.js` render offline/consented online maps. Legacy tools stay in a named
+  disclosure; they must never overwrite production source points or legend.
+- `evidence_atlas.py`: unsigned Frontier/stability/geometry/moment sidecar;
+  historical Passport v1–v4 canonical bytes remain compatibility contracts.
+- `demo/`: historical read-only source-derived fixtures for compatibility
+  regressions. The production release has one application launcher, not a
+  separate top-level judge/demo entrypoint.
 - `comcat_revisions.py`, `scientific_core_v*.py`, `claim_passport.py`,
   `human_validation.py`, `phase2_holdout.py`: evidence and inference contracts.
 - `tools/`: release, direct-source replay, prospective capture and QA drivers.
@@ -77,6 +88,11 @@ Windows launch, use `START_RIVRAQ.bat` from the extracted release ZIP.
 7. Report **observed evidence** and precise limitations; do not mark external
    reviewers, physical devices, hosted CI, Devpost submission or official
    validation complete on the strength of local tests.
+8. Inspect actual loading/error screenshots for stale points, claims and
+   exports. The current browser regression holds the first source request and
+   rejects any legacy marker/legend before selected coordinates are available.
+   Preserve the December exclusion set and Claim Engine hash recorded before
+   collection; no cohort data enters development fixtures or release ZIPs.
 
 ## Repository skills
 

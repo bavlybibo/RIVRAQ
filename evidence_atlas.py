@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from datetime import datetime
+from decimal import Decimal
 
 from rivraq.claim_passport import make_passport
 from rivraq.comcat_revisions import DELETED_STATUSES, parse_comcat_archive
@@ -126,6 +128,29 @@ def point(version: dict) -> dict | None:
             'precision_basis': 'Retained decimal text; numerical precision is not location accuracy'}
 
 
+def estimate_deltas(transition: dict | None, product_type: str) -> list[dict]:
+    """Exact descriptive differences only after existing v4 field qualification."""
+    if product_type != 'origin' or not transition:
+        return []
+    result = []
+    for change in transition['reported_qualified_estimate_value_changes']:
+        field = change['field']
+        if field in {'depth', 'depth-km'}:
+            delta = Decimal(str(change['after'])) - Decimal(str(change['before']))
+            unit = 'km'
+        elif field in {'eventtime', 'origin-time'}:
+            before, after = [datetime.fromisoformat(str(change[key]).replace('Z', '+00:00')) for key in ('before', 'after')]
+            elapsed = after - before
+            delta = Decimal(elapsed.days * 86400 + elapsed.seconds) + Decimal(elapsed.microseconds) / Decimal(1000000)
+            unit = 's'
+        else:
+            continue
+        result.append({'field': field, 'unit': unit, 'delta_decimal': str(delta.normalize()),
+                       'before_reported': change['before'], 'after_reported': change['after'],
+                       'interpretation': 'Selected minus earlier reported estimate; not physical event change or statistical significance'})
+    return result
+
+
 def atlas_trace(raw: bytes, source_url: str, captured_at: str, provenance: str,
                 source: str, product_type: str, code: str, update_millis: int,
                 headers: dict | None = None) -> dict:
@@ -192,7 +217,8 @@ def atlas_trace(raw: bytes, source_url: str, captured_at: str, provenance: str,
             'event_id': report['event_id'], 'place': report['place'], 'source_sha256': digest,
             'chain_identity': {'source': source, 'type': product_type, 'code': code},
             'selected_version': selected, 'selected_point': b, 'earlier_point': a, 'context_point': context_point,
-            'transition': transition, 'geometry': geometry, 'moment_ratio': moment_ratio(earlier, selected, transition),
+            'transition': transition, 'geometry': geometry, 'estimate_deltas': estimate_deltas(transition, product_type),
+            'moment_ratio': moment_ratio(earlier, selected, transition),
             'frontier': [frontier(c, current, bool(a and b) or bool(transition and transition['reported_qualified_estimate_value_changes'])) for c in current['claims']], 'stability': rows,
             'quality_dimensions': quality,
             'provenance': {'@context': {'prov': 'http://www.w3.org/ns/prov#', 'dqv': 'http://www.w3.org/ns/dqv#',

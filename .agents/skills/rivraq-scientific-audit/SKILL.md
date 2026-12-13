@@ -34,6 +34,17 @@ description: Audit RIVRAQ scientific claims, ComCat product-version data, source
    method → uncertainty → falsification test → status**. Use `OBSERVED`,
    `SYNTHETIC`, `PENDING` or `BLOCKED` explicitly. Never invent missing review
    labels or claim a prospective score from November reconnaissance data.
+8. For v0.29, read `docs/V029_SCIENTIFIC_METHODS.md` and
+   `docs/V029_DECEMBER_COLLECTION.md`. The unsigned Atlas trace is distinct
+   from signed historical Passports. Frontier is a prerequisite-set operation,
+   timeline states are adjacent-version replay, and critical-evidence knockouts
+   are synthetic sensitivity, never causal evidence or calibrated confidence.
+9. The authorized December V2 cohort is captured privately, not reviewed.
+   Recheck actual receipts, frozen selection/exclusions and blank packet hashes
+   without running predictions. Never import heldout records into app examples,
+   tune claim rules on them, overwrite source bodies/protocols, or package
+   reviewer files. Record late acquisition and lack of external registration;
+   date-window closure alone never establishes scientific validation.
 
 For details, consult `docs/PHASE2_QUALITY_AND_EVALUATION_V0.26.md` and
 `docs/GENHACKS_SUBMISSION_CHECKLIST.md` only when the task calls for them.

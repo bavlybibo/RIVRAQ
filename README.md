@@ -1,6 +1,6 @@
 # RIVRAQ — Evidence Survives the Disconnect
 
-**GenHacks 2026 / independently developed Open-track research prototype / v0.28.0**
+**GenHacks 2026 / independently developed Open-track research prototype / v0.29.0**
 
 RIVRAQ is an offline-first evidence continuity workbench for public scientific records. It preserves exact captured USGS earthquake-event source bytes, compares *observed* versions with scientifically qualified maths, and exports an Ed25519-signed ZIP capsule whose contents can be verified without a network connection. The prototype intentionally distinguishes three different questions:
 
@@ -9,6 +9,27 @@ RIVRAQ is an offline-first evidence continuity workbench for public scientific r
 3. **Official source authenticity and scientific truth:** Did the USGS sign or vouch for this exported package? **No. Not established by RIVRAQ.**
 
 Not affiliated with USGS. Not a real-time warning, earthquake prediction or hazard/risk tool. A current event response is *not* a complete historical revision archive.
+
+## v0.29 — The Evidence Atlas
+
+The production application now opens on the selected source-bound result,
+with one product/version context across Map, Revisions, Evidence and Verify.
+Evidence Frontier lists typed missing prerequisites; Claim Stability replays
+existing v4 rules across actual included versions. The new unsigned trace
+exports exact references, moment-estimate semantics and scoped PROV-O/DQV.
+Historical signed formats and frozen source/protocol bytes are preserved.
+
+Detailed maps require explicit activation. English/Arabic core views share
+the same evidence state. The original whole-event tools and diagnostics remain
+available in Advanced source tools, with their separate scope.
+
+See [product audit](docs/V029_PRODUCT_AUDIT.md),
+[design research](docs/V029_DESIGN_RESEARCH.md),
+[design system](docs/V029_DESIGN_SYSTEM.md),
+[scientific methods](docs/V029_SCIENTIFIC_METHODS.md),
+[December collection and blank review packets](docs/V029_DECEMBER_COLLECTION.md),
+[evidence gaps](docs/V029_EVIDENCE_GAPS.md), and
+[actual release gate](docs/V029_RELEASE_GATE.md).
 
 ## v0.28 — Scientific admission, source safety and real-browser audit (Nov 30)
 

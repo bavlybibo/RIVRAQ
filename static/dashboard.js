@@ -7,7 +7,11 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const WIDTH = 800, HEIGHT = 450;
 const state = {
   report: null, endpoint: "/api/capsule/curated", mode: "saved", busy: false,
-  land: null, centerLat: 26.3381, centerLon: 127.3433, zoom: 1.6, drag: null,
+  atlasRecords: document.documentElement.hasAttribute('data-evidence-atlas') ? [] : null,
+  land: null,
+  centerLat: document.documentElement.hasAttribute('data-evidence-atlas') ? 0 : 26.3381,
+  centerLon: document.documentElement.hasAttribute('data-evidence-atlas') ? 0 : 127.3433,
+  zoom: document.documentElement.hasAttribute('data-evidence-atlas') ? .65 : 1.6, drag: null,
   selectionEpoch: 0, catalogPreview: null
 };
 
@@ -157,7 +161,14 @@ function drawPoint(record, earlier = false) {
     dot.setAttribute('fill',earlier?'#246356':'#a5401d');dot.setAttribute('stroke','#fffdf8');
     group.append(dot);
   } else group.append(outer, dot);
-  if (!earlier) {
+  if (document.documentElement.hasAttribute('data-evidence-atlas')) {
+    const tx=Math.min(WIDTH-180,Math.max(20,x+18)),ty=Math.min(HEIGHT-20,Math.max(24,y+(earlier?45:-35)));
+    group.append(el('line',{x1:x,y1:y,x2:tx,y2:ty-5,stroke:earlier?'#246356':'#a5401d','stroke-width':1.5}));
+    const label=el('text',{x:tx,y:ty,fill:'#182c31','font-size':24,'font-weight':700,stroke:'#fffdf8','stroke-width':4,'paint-order':'stroke'});
+    const arabic=document.documentElement.lang==='ar';
+    label.textContent=(record.atlas_index?record.atlas_index+' · ':'')+(record.atlas_role==='context'?(arabic?'سياق الحدث':'Event context'):earlier?(arabic?'الأقدم':'Earlier'):(arabic?'المختار':'Selected'));
+    group.append(label);
+  } else if (!earlier) {
     const label = el("text", {x: x + 13, y: y - 20, fill: "#f5f2ee", "font-size": 12, "font-weight": 790});
     label.textContent = document.documentElement.hasAttribute('data-evidence-atlas') ? (document.documentElement.lang==='ar'?'نقطة المصدر':'SOURCE POINT') : "EPICENTER";
     if(document.documentElement.hasAttribute('data-evidence-atlas'))label.setAttribute('fill','#182c31');
@@ -388,7 +399,7 @@ function renderReport(report, sourceMessage = "") {
   setText("event-depth", latest.depth_km === null ? "Unknown" : `${fmt(latest.depth_km, 2)} km`);
   setText("event-review", latest.review_status);
   setText("map-title", synthetic ? "Real land · fictional event position" : "Real world coordinates");
-  setText("map-legend-text", synthetic ? "Fictional marker · NOT USGS data" : latest.provenance === "user-provided" ? "User-imported event position" : "USGS-reported epicenter");
+  if (state.atlasRecords === null) setText("map-legend-text", synthetic ? "Fictional marker · NOT USGS data" : latest.provenance === "user-provided" ? "User-imported event position" : "USGS-reported epicenter");
   setText("event-time", utc(latest.event_time));
   setText("event-updated", utc(latest.source_updated));
   setText("event-update-lag", sourceAge(latest.event_time,latest.source_updated));

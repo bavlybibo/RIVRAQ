@@ -26,6 +26,8 @@ class ReleaseGateTests(unittest.TestCase):
                 names = archive.namelist()
                 for name in ROOT_FILES:
                     self.assertIn(name, names)
+                self.assertNotIn("START_JUDGE_DEMO.bat", names)
+                self.assertNotIn("START_JUDGE_DEMO.sh", names)
                 self.assertIn("rivraq/demo/data.json", names)
                 self.assertIn("rivraq/data/ne_50m_land_source.zip", names)
                 self.assertIn("rivraq/.github/workflows/ci.yml", names)

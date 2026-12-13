@@ -55,4 +55,88 @@ Device/human review and a real prospective study remain separate requirements.
 - C4: actual browser journeys, accessibility/reflow, scientific regressions.
 - C5: final extracted Windows launcher, ZIP hashes and honest release report.
 
-Final observations and exact results will be recorded after execution.
+## Confirmed defects and acceptance evidence
+
+| Priority / problem | Root cause and smallest correction | Objective acceptance / regression |
+|---|---|---|
+| P0 energy wording | Historic compatibility key was rendered as measured energy; current UI now says seismic-moment estimate ratio and a new unsigned trace uses its correct quantity | Same recognized moment method, finite valid values; incompatible/missing/deleted/truncated input withholds. Historical v1–v4 bytes unchanged; Python science/Atlas tests |
+| P1 answer below decorative hero | Opening hierarchy privileged scenery over investigation | Source-bound result and enabled export within 900 px at every tested root width; real PNG review and 128-case matrix |
+| P1 fragmented source state | Whole-event and product tools had separate selection owners | One event/source/type/code/version/hash across main routes and export; original whole-event controls explicitly scoped in optional appendix; four real browser journeys |
+| P1 map privacy/lifecycle | Detailed map automatically connected on entering Explore | Zero external requests on default routes, explicit activation, exclusive renderer, pause/disconnect and honest fallback; actual Chromium lifecycle plus separate real-provider viewport |
+| P1 stale startup geography | Legacy async whole-event load could supply its Naha point and legend while the product-source listing was pending | Production initializes with no records and a neutral geographic view; legacy callbacks cannot write its point/legend. Held initial request and 503 must show zero markers, no source claim/export and an adjacent retry |
+| P1 hidden error/retry | Status could be distant from the action and source controls | Bilingual loading/unavailable feedback adjacent to result; disabled export and no substituted source; actual held-request/503 captures |
+| P1 dense proof path | Repeated gradient panels and technical detail obscured result/action | Frontier/timeline are readable native lists, direct export/verify, named source appendix; inspected full mobile EN/AR PNGs |
+| P2 initial CSS/load complexity | Fifteen initial stylesheets and decorative scripts competed for the core flow | Three initial CSS links, legacy own styles scoped/lazy, no running decorative 3D loop. Bundled map engines load on request |
+
+No new framework, runtime UI dependency, synthetic source fixture or changed
+frozen benchmark was needed. New source-derived features are the versioned
+unsigned sidecar; existing signed exports and offline replay remain available.
+
+## Ten-dimension review
+
+1. **Architecture:** FastAPI/vanilla JS preserved; shared product context and
+   explicit whole-event boundary. Remaining legacy handlers/styles are retained
+   for compatibility and remain maintenance debt; avoid a new parallel state owner.
+2. **Science:** source changes, numeric method gates, geometric separation,
+   moment ratio, Frontier and timeline are narrowly descriptive. Criticality is
+   synthetic leave-one-evidence-out sensitivity. Exact methods/falsifiers are
+   in `V029_SCIENTIFIC_METHODS.md`; no general accuracy claim.
+3. **Integrity:** five pinned bodies and all historical data/protocol files
+   unchanged. v4 canonical replay comparison and ZIP tampering tests pass.
+   Local SHA/signatures and independently trusted publisher identity stay distinct.
+4. **API:** new bounded file endpoint labels unverified inputs, rejects invalid
+   or oversized content, uses the threadpool for synchronous derivation and
+   does not add uploads to official capture storage. Existing local-origin,
+   strict HTTP, path and signed-metadata security regressions still execute.
+5. **Completeness:** 86 summary rows, three curated histories, nested versions
+   and the separate December event sample are different units. Missing/null,
+   deleted/truncated and incompatible methods remain explicit, not zero.
+6. **Performance:** parse once per trace, bounded 400-version replay, no default
+   tile calls or main-flow globe, three initial CSS links. Local timing/resource
+   measurements are observations, not a hardware-independent benchmark; no
+   long memory soak or low-end physical phone claim.
+7. **Accessibility/i18n:** native controls/disclosures, restored version focus,
+   route heading focus, text statuses, RTL and isolated LTR identifiers. Thirty-two
+   axe scans have no reported violations; incomplete checks and ARIA snapshots
+   retained. Human AT/Arabic review remains pending.
+8. **Responsive design:** paper/ink/editorial rules replace gradient card grids.
+   One mobile investigation pane reduces stacking. Full PNG review and actual
+   320–1920 layouts complement overflow assertions.
+9. **Journey:** choose source → understand result → map/revisions → evidence →
+   export/verify. Exact body hash follows that journey. Uploaded files have
+   separate unverified provenance and no automatic official source acquisition.
+10. **Release:** pinned fresh environment, advisory checks, deterministic ZIP,
+    manifest/CRC/extraction and real Windows batch launch/reuse. Current exact
+    results and limitations are in `V029_RELEASE_GATE.md` and delivery metadata.
+
+## Screenshot findings and review limits
+
+The baseline is `qa_work/v029/baseline/run-20261202T084204Z-11644/` in the
+workspace parent. Its 390 px root spends 1032 px on the opening section before
+the answer, and its Passport view stacks multiple large proof blocks. The
+new opening at 390 px places the title around y=375–450 and the primary export
+around y=557–603. These are actual browser coordinates; the featured source
+and page structure differ, so this is not a controlled speed/scroll benchmark.
+
+The review examined all 128 route/viewport/language tops on labelled contact
+sheets, then full mobile Evidence/History/Verify, desktop Lab/Research, loading,
+error, local verification and no-WebGL/provider-failure captures. Actual
+OpenFreeMap tiles show geography and the two selected source points, with
+attribution and no offline coastline drawn over the online projection. At the
+featured local zoom the pair is distinguishable; sparse local roads reflect
+the provider geography, not a promise of detail where none exists.
+
+Arabic full-page evidence shows mirrored controls, readable line spacing,
+isolated timestamps/IDs and text verdicts. Modern Standard Arabic in the main
+flow is improved; legacy diagnostics still contain older English/colloquial
+phrasing. This was an engineering visual review, not a human usability study.
+The first loading screenshot exposed the stale point; the subsequent real
+regression caught the translator's legend overwrite. Failed artifacts are
+retained alongside corrected final output, never converted into passes.
+
+Remaining P2 work: professional Arabic copy review, human comprehension and
+screen-reader sessions, physical phones, longer catalog/timeline stress and
+memory profiling. No new decoration or dependencies are justified by these
+open validation tasks. The missing November original archive is BLOCKED;
+December's actual captures and blank packets are documented separately in
+`V029_DECEMBER_COLLECTION.md`, with no engine prediction or human accuracy result.
