@@ -1568,3 +1568,9 @@ html[dir="rtl"] .atlas-eyebrow {
  #atlas-application:is([data-view="evidence"],[data-view="verify"],[data-view="research"]) .atlas-main {padding-top:14px;}
  .atlas-local-comparison {margin-bottom:14px;}
 }
+
+/* Verify is an independent task: avoid a repeated export/self-link row at narrow widths. */
+@media (max-width: 760px) {
+  #atlas-application[data-view="verify"] .atlas-result-actions { display: none; }
+  #atlas-application[data-view="verify"] .atlas-upload { margin-block: 12px; }
+}
