@@ -1,5 +1,7 @@
 """Private browser transport. No networking or server components."""
 import base64
+import io
+import zipfile
 import json
 import os
 import re
@@ -25,6 +27,30 @@ feed = (_pinned_bytes('4p5_week'), 'https://earthquake.usgs.gov/earthquakes/feed
         'Saved 2026-11-29 17:20:10 UTC; local filesystem write time')
 
 
+def admit_signer_key(payload):
+    """Browser trust boundary: only bounded, canonical Ed25519 SPKI PEM.
+
+    Check before the shared verifier invokes the generic PEM loader. This
+    deliberately excludes certificates, other key algorithms and ASN.1 shapes.
+    """
+    if not 0 < len(payload) <= 10_000_000:
+        raise ValueError('archive size')
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        members = [item for item in archive.infolist() if item.filename == 'signer_public.pem']
+        if len(members) != 1 or not 0 < members[0].file_size <= 128:
+            raise ValueError('signer member')
+        pem = archive.read(members[0])
+    lines = pem.splitlines()
+    if len(lines) != 3 or lines[0] != b'-----BEGIN PUBLIC KEY-----' or lines[2] != b'-----END PUBLIC KEY-----':
+        raise ValueError('signer PEM')
+    der = base64.b64decode(lines[1], validate=True)
+    # RFC 8410: sequence, Ed25519 OID (1.3.101.112), 32-byte bit string.
+    if len(der) != 44 or der[:12] != bytes.fromhex('302a300506032b6570032100'):
+        raise ValueError('signer must be Ed25519 SPKI')
+    if lines[1] != base64.b64encode(der):
+        raise ValueError('noncanonical base64')
+
+
 def route(url, body):
     parsed = urlsplit(url)
     path = parsed.path
@@ -44,8 +70,10 @@ def route(url, body):
         return report_for([Snapshot(raw=_pinned_bytes(i), source_url='https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid='+i,
                                     captured_at=CAPTURE_CLOCKS[i], provenance='official-curated')])
     if path == '/api/passport/verify':
+        admit_signer_key(body)
         return verify_signed_bundle(body, anchor)
     if path == '/api/verify':
+        admit_signer_key(body)
         return verify_capsule(body, anchor)
     if path == '/api/atlas-file':
         i = json.loads(body).get('id')
