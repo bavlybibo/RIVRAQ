@@ -4,13 +4,13 @@
 
 **When scientific data changes, what can we actually prove?**
 
-[Download v0.29](https://github.com/bavlybibo/RIVRAQ/releases/tag/v0.29) · [Scientific methods](docs/V029_SCIENTIFIC_METHODS.md) · [Architecture & development](docs/CODEX_PROJECT_HANDOFF.md) · [Quality evidence](docs/V029_RELEASE_GATE.md)
+[Live browser application](https://rivraq.bkyt1145.workers.dev/) · [Download v0.29](https://github.com/bavlybibo/RIVRAQ/releases/tag/v0.29) · [Scientific methods](docs/V029_SCIENTIFIC_METHODS.md) · [Architecture & development](docs/CODEX_PROJECT_HANDOFF.md) · [Quality evidence](docs/V029_RELEASE_GATE.md)
 
 [![Evidence checks](https://github.com/bavlybibo/RIVRAQ/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bavlybibo/RIVRAQ/actions/workflows/ci.yml)
 
 </div>
 
-> **Release status:** The v0.29 Windows application is available now. A browser-local edition is under deployment qualification; no public hosted URL is asserted yet. Independent human scientific evaluation remains pending.
+> **Release status:** The v0.29 Windows application and the [public browser edition](https://rivraq.bkyt1145.workers.dev/) are available. The hosted edition has passed public navigation, source comparison and claim-inspection smoke checks; complete hosted file round-trip and dependency qualification remain open. Independent human scientific evaluation remains pending.
 
 ## Official competition film
 
@@ -70,7 +70,7 @@ flowchart LR
 | Scientific contracts | `comcat_revisions.py`, `scientific_core_v*.py`, `evidence_atlas.py`, `claim_passport.py` |
 | Evidence and provenance | `evidence_corpus.py`, `provenance.py`, `capsule.py` |
 | Interface | JavaScript, HTML, CSS, MapLibre GL JS, Leaflet; English/Arabic |
-| Browser edition (qualification) | `cloud/`: Python engine in a dedicated Web Worker via Pyodide; static assets served by Cloudflare |
+| Browser edition (public, qualification ongoing) | `cloud/`: Python engine in a dedicated Web Worker via Pyodide; static assets served by Cloudflare |
 
 The browser edition is designed to keep imported evidence and session signing keys in the tab. Its current implementation uses ephemeral signing identity, bundled public records and imported files; live source acquisition is desktop-only. Offline operation after reload is not established. See [cloud release notes and deployment gate](docs/CLOUD_RELEASE_STATUS.md).
 
@@ -117,7 +117,7 @@ These are the recorded results of the **locked local v0.29 release**, not curren
 
 Windows WebKit vector maps failed visual inspection; the shipped raster fallback passed. Physical devices, human assistive-technology testing and independent human comprehension are not certified.
 
-The latest inspected GitHub Actions runs passed regression and secret scanning but failed a browser layout gate; the current CI badge reports actual workflow status. The hosted edition is not yet accepted. See [Actions](https://github.com/bavlybibo/RIVRAQ/actions).
+The inspected GitHub Actions run passed regression, secret scanning, all 128 responsive-layout cases and 71 browser-engine parity comparisons; a reload on the local static QA server timed out. A route-aware test server has been added and the revised workflow must pass independently. The hosted edition passed unauthenticated public smoke checks, not full release qualification. See [Actions](https://github.com/bavlybibo/RIVRAQ/actions).
 
 **Research status:** The December V2 cohort contains 24 selected events from 87 eligible records, with 192 blank cases per reviewer. No independent labels or accuracy estimate exist yet. The capture was after the event window and the historical November archive is unavailable for a full alias audit. See [collection record](docs/V029_DECEMBER_COLLECTION.md), [protocol](docs/PROSPECTIVE_PROTOCOL_V2_V0.28.md) and [evidence gaps](docs/V029_EVIDENCE_GAPS.md). Private holdout materials are intentionally excluded from publication.
 
