@@ -81,7 +81,7 @@ jobs:
       - name: Build browser runtime and verify CPython parity and signed archives
         run: |
           python cloud/build.py
-          python -m http.server 8788 --bind 127.0.0.1 --directory ../rivraq-site >/dev/null 2>&1 &
+          python cloud/serve_qa.py --port 8788 --directory ../rivraq-site >/dev/null 2>&1 &
           trap 'kill "$!"' EXIT
           sleep 1
           python cloud/check.py http://127.0.0.1:8788 ../parity
