@@ -12,6 +12,12 @@
 
 > **Release status:** The v0.29 Windows application is available now. A browser-local edition is under deployment qualification; no public hosted URL is asserted yet. Independent human scientific evaluation remains pending.
 
+## Official competition film
+
+[Watch RIVRAQ — GenHacks 2026 (2:50)](https://youtu.be/B9P2csuuLOk)
+
+The film demonstrates the real application, scientific comparison, evidence sufficiency and offline verification. The written documentation below is self-contained.
+
 ## One earthquake. Two published estimates.
 
 Scientific records evolve. Measurements are refined, solutions are revised, and the evidence supporting a previous conclusion may change. A difference in the published numbers does not by itself prove a change in the underlying physical phenomenon.
