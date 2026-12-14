@@ -1,0 +1,75 @@
+{
+  "packages": {
+    "six": "1.17.0",
+    "cryptography": "47.0.0",
+    "cffi": "2.0.0",
+    "pycparser": "3.0",
+    "geographiclib": "2.1"
+  },
+  "cpython": {
+    "abi_version": "2026_0",
+    "arch": "wasm32",
+    "platform": "emscripten_5_0_3",
+    "python": "3.14.2"
+  },
+  "runtime": {
+    "cffi-2.0.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl": "9ae1a61096321cef7248e02293f42d000fa87b73a3e795705a2444290590459d",
+    "cryptography-47.0.0-cp314-abi3-pyemscripten_2026_0_wasm32.whl": "0b41491ced2cf85046559cac2502e875492cbef6d332addafa680e41be27f0ad",
+    "pycparser-3.0-py3-none-any.whl": "0b4cbc12c42e25df55343342fb0da45b189181e4f360602f9721db2016fc3a4b",
+    "pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010",
+    "pyodide.asm.mjs": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
+    "pyodide.asm.wasm": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+    "pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
+    "python_stdlib.zip": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
+    "six-1.17.0-py2.py3-none-any.whl": "228c50f73aa7addf2c2ccf2979c256802a59ab69cad8152b31b9443cc8140f42"
+  },
+  "pypi": {
+    "six": [],
+    "cryptography": [
+      "GHSA-537c-gmf6-5ccf",
+      "GHSA-m2h6-j472-rp4c",
+      "GHSA-g6cj-pr64-35w5",
+      "GHSA-jwv3-5hgf-82ww",
+      "PYSEC-2026-3552",
+      "PYSEC-2026-3553",
+      "PYSEC-2026-3554"
+    ],
+    "cffi": [],
+    "pycparser": [],
+    "geographiclib": []
+  },
+  "osv": {
+    "query": {
+      "queries": [
+        {
+          "package": {
+            "name": "pyodide",
+            "ecosystem": "npm"
+          },
+          "version": "314.0.8"
+        },
+        {
+          "package": {
+            "name": "maplibre-gl",
+            "ecosystem": "npm"
+          },
+          "version": "5.24.1"
+        },
+        {
+          "package": {
+            "name": "leaflet",
+            "ecosystem": "npm"
+          },
+          "version": "1.9.4"
+        }
+      ]
+    },
+    "result": {
+      "results": [
+        {},
+        {},
+        {}
+      ]
+    }
+  }
+}

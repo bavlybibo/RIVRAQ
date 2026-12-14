@@ -1,0 +1,7 @@
+RIVRAQ browser edition. No blanket license grant for original code.
+USGS ComCat and Natural Earth public data. No agency endorsement.
+MapLibre GL JS and Leaflet notices in /static/vendor/{maplibre,leaflet}/LICENSE.txt.
+GeographicLib 2.1 MIT notice in engine.zip.
+Unmodified Pyodide 314.0.8 loader and runtime, MPL 2.0. Corresponding source and build instructions at https://github.com/pyodide/pyodide/tree/314.0.8 and https://www.mozilla.org/MPL/2.0/.
+CPython PSF license https://docs.python.org/3/license.html
+Pyodide runtime wheels retain the bundled license files. See /runtime/pyodide-lock.json for individual package hashes. cryptography 47.0.0 Apache-2.0 or BSD-3-Clause, cffi, pycparser and six retain their own upstream terms. No tracker or third party script is required.
