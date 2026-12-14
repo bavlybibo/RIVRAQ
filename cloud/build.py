@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import io
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,9 +15,14 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT.parent
 sys.path.insert(0,str(WORK))
+# Cloud build checkout names are not guaranteed to be 'rivraq'.
+_spec=importlib.util.spec_from_file_location('rivraq', ROOT/'__init__.py', submodule_search_locations=[str(ROOT)])
+_pkg=importlib.util.module_from_spec(_spec)
+sys.modules['rivraq']=_pkg
+_spec.loader.exec_module(_pkg)
 from rivraq.evidence_corpus import FROZEN_SHA256, _source_path, _pinned_bytes
 
-DEST=WORK/'rivraq-site'
+DEST=Path(os.environ.get('RIVRAQ_WEB_OUTPUT',str(WORK/'rivraq-site'))).resolve()
 CACHE=WORK/'runtime-cache'
 CACHE.mkdir(exist_ok=True)
 version='314.0.8'
@@ -97,7 +103,7 @@ def website():
     (DEST/'404.html').write_text('Unknown route. No server API is available.')
 
 if __name__=='__main__':
-    if DEST.exists(): raise SystemExit('Build requires a fresh sibling rivraq-site directory.')
+    if DEST.exists(): raise SystemExit('Build requires a fresh output directory.')
     DEST.mkdir()
     runtime()
     expected=json.loads((ROOT/'cloud/runtime-audit.json').read_bytes())['runtime']
