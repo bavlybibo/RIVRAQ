@@ -24,9 +24,19 @@ principles are documented in `docs/V029_DESIGN_RESEARCH.md`. No new runtime UI
 dependency was introduced. The privately captured December cohort and blank
 review packets are outside this distribution; see `docs/V029_DECEMBER_COLLECTION.md`.
 
-## AI / template transparency for GenHacks
+## Team & development transparency
 
-The project is developed with **AI coding assistance (ChatGPT/Codex)** under the user's direction; generated ideas, code and visual concepts are reviewed against tests and sources. There is **no requirement to use Kiro, AWS, paid AI credits or a hosted model**. The RIVRAQ project is separate from prior team projects; its provenance should be stated truthfully, and no old project source code should be silently repurposed.
+RIVRAQ was developed for GenHacks 2026 by a three-person team:
+
+- **Bavly Wagyh — Software development and engineering:** implemented the application, integrated its scientific and verification workflows, and developed the software.
+- **Galal Ahmed — Scientific research:** led the search for relevant scientific literature and investigated promising research directions, ideas, and the most suitable approaches and solutions for RIVRAQ.
+- **Moayad Kandil — Design:** worked on the application's interface, visual identity, and user experience.
+
+### AI assistance disclosure
+
+OpenAI Codex was used solely as a coding assistant for software implementation. It was not used to find or select scientific sources, carry out scientific research, or determine the scientific conclusions. Scientific literature research and exploration of research directions and solutions were conducted by Galal Ahmed; design work was conducted by Moayad Kandil.
+
+The disclosure above matches the [submitted Devpost project](https://devpost.com/software/rivraq). There is **no requirement to use Kiro, AWS, paid AI credits or a hosted model**. The RIVRAQ project is separate from prior team projects; its provenance should be stated truthfully, and no old project source code should be silently repurposed.
 
 The [GenHacks rules](https://genhacks-open.devpost.com/rules) allow APIs, libraries, templates and AI tools when disclosed, require work to start after November 1, 2026, and disallow copied work. Git in this workspace was initialized on November 29, 2026: it proves the local baseline was recorded **on that date**, not when every pre-existing source line was first authored. Preserve earlier release ZIPs and any original build logs for chronology.
 

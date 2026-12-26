@@ -136,15 +136,25 @@ See [security and vendor history](docs/V029_VENDOR_SECURITY.md), [rights and att
 - [W3C PROV-O](https://www.w3.org/TR/prov-o/) and [DQV](https://www.w3.org/TR/vocab-dqv/), used for scoped provenance representation and quality vocabulary.
 - [RFC 8032 — EdDSA](https://www.rfc-editor.org/rfc/rfc8032) and [FIPS 180-4 — Secure Hash Standard](https://doi.org/10.6028/NIST.FIPS.180-4).
 
-## Authorship and development record
+## Team & development transparency
 
-**Bavly Wagyh · GenHacks 2026.** Independent research and engineering project.
+RIVRAQ was developed for GenHacks 2026 by a three-person team:
+
+- **Bavly Wagyh — Software development and engineering:** implemented the application, integrated its scientific and verification workflows, and developed the software.
+- **Galal Ahmed — Scientific research:** led the search for relevant scientific literature and investigated promising research directions, ideas, and the most suitable approaches and solutions for RIVRAQ.
+- **Moayad Kandil — Design:** worked on the application's interface, visual identity, and user experience.
+
+### AI assistance disclosure
+
+OpenAI Codex was used solely as a coding assistant for software implementation. It was not used to find or select scientific sources, carry out scientific research, or determine the scientific conclusions. Scientific literature research and exploration of research directions and solutions were conducted by Galal Ahmed; design work was conducted by Moayad Kandil.
+
+See [rights and attribution](RIGHTS_AND_ATTRIBUTION.md) and the [GenHacks submission](https://devpost.com/software/rivraq).
+
+### Development record
 
 The public Git history is a privacy-safe replay of the original development history; source trees, dates and messages were preserved according to the publication handoff, while personal Git identity metadata was removed. Consequently the public and private commit IDs differ. The original v0.29 ZIP remains separately fingerprinted.
 
 The [historical README](https://github.com/bavlybibo/RIVRAQ/blob/7f6cfd1ad63d32a173ce3ce68d2cc8ecb20b7d84/README.md) preserves the earlier release-by-release development record. [All releases](https://github.com/bavlybibo/RIVRAQ/releases).
-
-Development used AI coding assistance (ChatGPT/Codex), as documented in [rights and attribution](RIGHTS_AND_ATTRIBUTION.md).
 
 Public source availability is not a blanket open-source license grant. Third-party terms remain documented in [RIGHTS_AND_ATTRIBUTION.md](RIGHTS_AND_ATTRIBUTION.md).
 
