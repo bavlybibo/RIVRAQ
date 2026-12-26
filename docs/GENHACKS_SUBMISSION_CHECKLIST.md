@@ -1,4 +1,20 @@
-# GenHacks 2026 submission gate (13 December 2026)
+# GenHacks 2026 submission gate
+
+## Current submission status — 26 December 2026
+
+- [x] Devpost management and finalization screens observed: `Submitted`, 5/5 steps completed, and disabled `Project submitted!` button. [Public project](https://devpost.com/software/rivraq).
+- [x] Public GitHub code link, live browser workbench link, gallery and embedded YouTube player are present on Devpost. Video duration observed: 2:50.
+- [x] A competition track and an additional ZIP attachment are present. The attachment contents were not inspected or compared to the v0.29 release digest.
+- [x] Fresh hosted smoke check: Yelizovo comparison, earlier-version switch, Evidence Frontier, Claim Stability Timeline, English/Arabic switch and Verify route observed. Download event occurred; file re-import and full hosted round-trip remain open.
+- [ ] Confirm actual team contributions, eligibility and original work chronology; submitted status does not certify eligibility.
+- [ ] Ensure AI assistance is disclosed in the Devpost project description, as required by the official rules, in addition to the repository's attribution record.
+- [ ] Close hosted dependency qualification and obtain independent blinded human labels before making accuracy or security-certification claims.
+
+The selected track can be reassigned by organizers under the official rules. Current public source availability does not grant a general open-source license; original rights remain reserved. No change to licensing terms is implied.
+
+## Historical gate — 13 December 2026 (preserved below)
+
+The prior checklist reflects its date, not the current publication or submission status.
 
 ## v0.29 owner checklist
 

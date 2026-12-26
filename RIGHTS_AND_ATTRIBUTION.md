@@ -2,7 +2,7 @@
 
 ## Rights decision pending
 
-The RIVRAQ team's **original application code** does not yet have an explicitly selected open-source license. No MIT, Apache or GPL grant should be inferred from the presence of a public repository, a Devpost submission, or this document. **The project owner must choose its licensing terms before publication.** This avoids silently waiving their rights to commercial reuse by third parties.
+The RIVRAQ team's **original application code** does not yet have an explicitly selected open-source license. No MIT, Apache or GPL grant should be inferred from the presence of a public repository, a Devpost submission, or this document. The project is publicly source-available, with original application rights reserved unless the project owner explicitly grants a separate license. No new reuse permission is granted by this clarification; third-party terms remain separate.
 
 ## Separately licensed / public domain material
 

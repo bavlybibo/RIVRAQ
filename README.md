@@ -4,7 +4,7 @@
 
 **When scientific data changes, what can we actually prove?**
 
-[Live browser application](https://rivraq.bkyt1145.workers.dev/) · [Download v0.29](https://github.com/bavlybibo/RIVRAQ/releases/tag/v0.29) · [Scientific methods](docs/V029_SCIENTIFIC_METHODS.md) · [Architecture & development](docs/CODEX_PROJECT_HANDOFF.md) · [Quality evidence](docs/V029_RELEASE_GATE.md)
+[Devpost project](https://devpost.com/software/rivraq) · [Live browser application](https://rivraq.bkyt1145.workers.dev/) · [Download v0.29](https://github.com/bavlybibo/RIVRAQ/releases/tag/v0.29) · [Scientific methods](docs/V029_SCIENTIFIC_METHODS.md) · [Architecture & development](docs/CODEX_PROJECT_HANDOFF.md) · [Quality evidence](docs/V029_RELEASE_GATE.md)
 
 [![Evidence checks](https://github.com/bavlybibo/RIVRAQ/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bavlybibo/RIVRAQ/actions/workflows/ci.yml)
 
@@ -143,6 +143,8 @@ See [security and vendor history](docs/V029_VENDOR_SECURITY.md), [rights and att
 The public Git history is a privacy-safe replay of the original development history; source trees, dates and messages were preserved according to the publication handoff, while personal Git identity metadata was removed. Consequently the public and private commit IDs differ. The original v0.29 ZIP remains separately fingerprinted.
 
 The [historical README](https://github.com/bavlybibo/RIVRAQ/blob/7f6cfd1ad63d32a173ce3ce68d2cc8ecb20b7d84/README.md) preserves the earlier release-by-release development record. [All releases](https://github.com/bavlybibo/RIVRAQ/releases).
+
+Development used AI coding assistance (ChatGPT/Codex), as documented in [rights and attribution](RIGHTS_AND_ATTRIBUTION.md).
 
 Public source availability is not a blanket open-source license grant. Third-party terms remain documented in [RIGHTS_AND_ATTRIBUTION.md](RIGHTS_AND_ATTRIBUTION.md).
 
