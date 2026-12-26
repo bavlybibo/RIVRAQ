@@ -1,4 +1,21 @@
-# GenHacks 2026 submission gate (13 December 2026)
+# GenHacks 2026 submission gate
+
+## Current submission status — 26 December 2026
+
+- [x] Devpost management and finalization screens observed: `Submitted`, 5/5 steps completed, and disabled `Project submitted!` button. [Public project](https://devpost.com/software/rivraq).
+- [x] Public GitHub code link, live browser workbench link, gallery and embedded YouTube player are present on Devpost. Video duration observed: 2:50.
+- [x] The selected competition track is AI, Agentic Systems, Cybersecurity, and Dev Tools. An additional ZIP attachment is present; its contents were not inspected or compared to the v0.29 release digest.
+- [x] Fresh hosted smoke check: Yelizovo comparison, earlier-version switch, Evidence Frontier, Claim Stability Timeline, English/Arabic switch and Verify route observed. Download event occurred; file re-import and full hosted round-trip remain open.
+- [x] Team contributions provided by the project owner and verified on the public Devpost description: Bavly Wagyh (software development and engineering), Galal Ahmed (scientific research and investigation of research directions, ideas and solutions), and Moayad Kandil (design).
+- [x] AI assistance disclosure saved and verified on the public Devpost project description: OpenAI Codex was used solely for software implementation, not scientific literature research, source selection or scientific conclusions. Current repository attribution uses the same wording.
+- [ ] Independently confirm participant eligibility and original work chronology; submitted status does not certify eligibility.
+- [ ] Close hosted dependency qualification and obtain independent blinded human labels before making accuracy or security-certification claims.
+
+The selected track can be reassigned by organizers under the official rules. Current public source availability does not grant a general open-source license; original rights remain reserved. No change to licensing terms is implied.
+
+## Historical gate — 13 December 2026 (preserved below)
+
+The prior checklist reflects its date, not the current publication or submission status.
 
 ## v0.29 owner checklist
 

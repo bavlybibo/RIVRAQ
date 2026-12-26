@@ -1,4 +1,6 @@
-# RIVRAQ — GenHacks submission draft (NOT submitted)
+# RIVRAQ — Historical GenHacks submission draft (v0.15)
+
+> **Archived draft only.** This document preserves the v0.15 planning record and its then-unpublished status. It is not the current submission or release. See the [submitted Devpost project](https://devpost.com/software/rivraq), [current README](../README.md), and [submission checklist](GENHACKS_SUBMISSION_CHECKLIST.md). The historical test counts and planned links below are not current claims.
 
 **Project name:** RIVRAQ — Truth Needs a Trail
 

@@ -1,5 +1,7 @@
 # Evidence gaps / honest release boundaries
 
+> **Historical v0.29 release-lock record (13 December 2026).** The hosted CI and submission statuses below reflect that release-lock date, not current status. See [browser release status](CLOUD_RELEASE_STATUS.md) and [current submission status](GENHACKS_SUBMISSION_CHECKLIST.md) for later observations. The scientific and human-evaluation limitations remain open.
+
 ## Final priorities
 
 | Priority | Status | Boundary and next evidence |
